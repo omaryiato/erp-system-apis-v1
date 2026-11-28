@@ -31,41 +31,41 @@ class ChequeService
         // $account = $this->accountRepository->getDetails(
         //     $cheque_request['financial_account_id']
         // );
-        $account = FinancialAccount::with(
-            [
-                'cheques',
-                'cashTransactions',
-                // 'purchaseItems',
-                'employeePayments',
-                'assetExpenses',
-            ])->findOrFail($cheque_request['financial_account_id']);
+        // $account = FinancialAccount::with(
+        //     [
+        //         'cheques',
+        //         'cashTransactions',
+        //         // 'purchaseItems',
+        //         'employeePayments',
+        //         'assetExpenses',
+        //     ])->findOrFail($cheque_request['financial_account_id']);
 
-        if (!$account) {
-            throw ValidationException::withMessages([
-                'financial_account_id' => [
-                    'Financial account not found.'
-                ],
-            ]);
-        }
+        // if (!$account) {
+        //     throw ValidationException::withMessages([
+        //         'financial_account_id' => [
+        //             'Financial account not found.'
+        //         ],
+        //     ]);
+        // }
 
-        if (!$account->is_active) {
-            throw ValidationException::withMessages([
-                'financial_account_id' => [
-                    'Financial account is inactive.'
-                ],
-            ]);
-        }
+        // if (!$account->is_active) {
+        //     throw ValidationException::withMessages([
+        //         'financial_account_id' => [
+        //             'Financial account is inactive.'
+        //         ],
+        //     ]);
+        // }
 
-        /*
-         * Cheques should be linked to a bank account.
-         */
-        if ($account->account_type !== 'BANK') {
-            throw ValidationException::withMessages([
-                'financial_account_id' => [
-                    'Cheque must be linked to a BANK account.'
-                ],
-            ]);
-        }
+        // /*
+        //  * Cheques should be linked to a bank account.
+        //  */
+        // if ($account->account_type !== 'BANK') {
+        //     throw ValidationException::withMessages([
+        //         'financial_account_id' => [
+        //             'Cheque must be linked to a BANK account.'
+        //         ],
+        //     ]);
+        // }
 
         if (
             $this->repository->chequeNumberExists(
@@ -105,37 +105,37 @@ class ChequeService
             ]);
         }
 
-        if (isset($cheque_request['financial_account_id'])) {
+        // if (isset($cheque_request['financial_account_id'])) {
 
-            // $account = $this->accountRepository->getDetails(
-            //     $cheque_request['financial_account_id']
-            // );
+        //     // $account = $this->accountRepository->getDetails(
+        //     //     $cheque_request['financial_account_id']
+        //     // );
 
-            $account = FinancialAccount::with(
-            [
-                'cheques',
-                'cashTransactions',
-                // 'purchaseItems',
-                'employeePayments',
-                'assetExpenses',
-            ])->findOrFail($cheque_request['financial_account_id']);
+        //     $account = FinancialAccount::with(
+        //     [
+        //         'cheques',
+        //         'cashTransactions',
+        //         // 'purchaseItems',
+        //         'employeePayments',
+        //         'assetExpenses',
+        //     ])->findOrFail($cheque_request['financial_account_id']);
 
-            if (!$account) {
-                throw ValidationException::withMessages([
-                    'financial_account_id' => [
-                        'Financial account not found.'
-                    ],
-                ]);
-            }
+        //     if (!$account) {
+        //         throw ValidationException::withMessages([
+        //             'financial_account_id' => [
+        //                 'Financial account not found.'
+        //             ],
+        //         ]);
+        //     }
 
-            if ($account->account_type !== 'BANK') {
-                throw ValidationException::withMessages([
-                    'financial_account_id' => [
-                        'Cheque must be linked to a BANK account.'
-                    ],
-                ]);
-            }
-        }
+        //     if ($account->account_type !== 'BANK') {
+        //         throw ValidationException::withMessages([
+        //             'financial_account_id' => [
+        //                 'Cheque must be linked to a BANK account.'
+        //             ],
+        //         ]);
+        //     }
+        // }
 
         $accountId =
             $cheque_request['financial_account_id']
