@@ -26,19 +26,30 @@ class CashTransactionService
     {
         return DB::transaction(function () use ($data, $actorId) {
             if (isset($data['payment_method']) &&
-                $data['payment_method'] == 'cheques' &&
-                !isset($data['cheque_id']) ) {
+                $data['payment_method'] == 'cheques') {
 
-                if (! isset($data['cheque'])) {
-                    throw ValidationException::withMessages(['payment_method' => 'Cheque details are required.']);
+                if (!isset($data['cheque_id']) ) {
+
+
+                    if (! isset($data['cheque'])) {
+                        throw ValidationException::withMessages(['payment_method' => 'Cheque details are required.']);
+                    }
+
+                    $cheque_info = $this->chequeService->create(
+                        $data['cheque']
+                    );
+
+                    $data['cheques_id'] = $cheque_info->id;
+                    $data['cheque_amount'] = $cheque_info->amount;
+
+
+                } else {
+                    $data['cheques_id'] = $data['cheque_id'];
+                    $data['cheque_amount'] = $data['amount'];
                 }
 
-                $cheque_info = $this->chequeService->create(
-                    $data['cheque']
-                );
 
-                $data['cheques_id'] = $cheque_info->id;
-                $data['cheque_amount'] = $cheque_info->amount;
+
             }
 
             $this->validatePayment($data);
