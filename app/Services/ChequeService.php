@@ -70,7 +70,7 @@ class ChequeService
         if (
             $this->repository->chequeNumberExists(
                 $cheque_request['cheque_number'],
-                $cheque_request['financial_account_id']
+                // $cheque_request['financial_account_id']
             )
         ) {
             throw ValidationException::withMessages([
@@ -137,15 +137,15 @@ class ChequeService
         //     }
         // }
 
-        $accountId =
-            $cheque_request['financial_account_id']
-            ?? $cheque->financial_account_id;
+        // $accountId =
+        //     $cheque_request['financial_account_id']
+        //     ?? $cheque->financial_account_id;
 
         if (
             isset($cheque_request['cheque_number']) &&
             $this->repository->chequeNumberExists(
                 $cheque_request['cheque_number'],
-                $accountId,
+                // $accountId,
                 $cheque->id
             )
         ) {
@@ -193,7 +193,7 @@ class ChequeService
         $cheque_data =  [
             'cheque_number' => $cheque_request['cheque_number'] ?? null,
             'cheque_type' => $cheque_request['cheque_type'] ?? null,
-            'financial_account_id' => $cheque_request['financial_account_id'],
+            // 'financial_account_id' => $cheque_request['financial_account_id'],
             'party_type' => $cheque_request['party_type'] ?? 0,
             'party_id' => $cheque_request['party_id'] ?? null,
             'issue_date' => $cheque_request['issue_date'] ?? null,

@@ -38,15 +38,15 @@ class ChequeRepository
 
     public function chequeNumberExists(
         string $chequeNumber,
-        int $financialAccountId,
+        // int $financialAccountId,
         ?int $exceptId = null
     ): bool {
         return Cheque::query()
             ->where('cheque_number', $chequeNumber)
-            ->where(
-                'financial_account_id',
-                $financialAccountId
-            )
+            // ->where(
+            //     'financial_account_id',
+            //     $financialAccountId
+            // )
             ->when(
                 $exceptId,
                 fn ($query) =>
