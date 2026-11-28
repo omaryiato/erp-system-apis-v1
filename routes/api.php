@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\Archive\ArchiveController;
 
 use App\Http\Controllers\Attendance\EmployeeController;
 use App\Http\Controllers\Attendance\AttendanceController;
@@ -51,6 +52,11 @@ Route::middleware([
 ])->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::prefix('v1')->group(function () {
+        Route::apiResource('archives', ArchiveController::class)
+            ->where(['archive' => '[1-9][0-9]{0,18}']);
+    });
 
     Route::get('/refresh', [AuthController::class, 'refresh']);
 
