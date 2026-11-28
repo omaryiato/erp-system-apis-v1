@@ -2,10 +2,10 @@
 
 namespace App\Services\Inventory;
 
+use App\Exceptions\BusinessValidationException;
 use App\Models\Inventory\Expense;
 use App\Repositories\Inventory\ExpenseRepository;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
 
 
 class ExpenseService
@@ -40,9 +40,7 @@ class ExpenseService
             $expenseExists = $this->validateExpensePayment($expense);
 
             if ($expenseExists) {
-                throw new RuntimeException(
-                    'This expense already has a payment transaction.'
-                );
+                throw BusinessValidationException::forField('expense', 'business.expense_has_payment');
             }
 
             return $this->repository->update(
@@ -64,9 +62,7 @@ class ExpenseService
             $expenseExists = $this->validateExpensePayment($expense);
 
             if ($expenseExists) {
-                throw new RuntimeException(
-                    'This expense already has a payment transaction.'
-                );
+                throw BusinessValidationException::forField('expense', 'business.expense_has_payment');
             }
 
             return $this->repository->delete($expense);

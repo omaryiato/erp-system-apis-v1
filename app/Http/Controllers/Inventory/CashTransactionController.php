@@ -17,24 +17,13 @@ class CashTransactionController extends Controller
     ) {}
 
     public function index() {
-            return ResponseHelper::success(
-                CashTransactionResource::collection(
-                    $this->service->getAll()
-                ),
-                [
-                    'en' => trans(
-                        'validation.add_new_cash_transaction',
-                        [],
-                        'en'
-                    ),
-                    'ar' => trans(
-                        'validation.add_new_cash_transaction',
-                        [],
-                        'ar'
-                    ),
-                ],
-                Response::HTTP_OK
-            );
+        return ResponseHelper::success(
+            CashTransactionResource::collection(
+                $this->service->getAll()
+            ),
+            ResponseHelper::message('api.cash_transaction_index'),
+            Response::HTTP_OK
+        );
     }
 
     public function store(AddCashTransaction $request)
@@ -43,7 +32,7 @@ class CashTransactionController extends Controller
 
         return ResponseHelper::success(
             new CashTransactionResource($transaction),
-            ['en' => 'Cash transaction created.', 'ar' => 'تم إنشاء الحركة النقدية.'],
+            ResponseHelper::message('api.cash_transaction_store'),
             Response::HTTP_CREATED
         );
     }
@@ -54,7 +43,7 @@ class CashTransactionController extends Controller
 
         return ResponseHelper::success(
             new CashTransactionResource($transaction),
-            ['en' => 'Cash transaction updated.', 'ar' => 'تم تحديث الحركة النقدية.'],
+            ResponseHelper::message('api.cash_transaction_update'),
             Response::HTTP_OK
         );
     }

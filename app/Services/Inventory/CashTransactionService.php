@@ -2,10 +2,10 @@
 
 namespace App\Services\Inventory;
 
+use App\Exceptions\BusinessValidationException;
 use App\Models\Inventory\CashTransaction;
 use App\Repositories\Inventory\CashTransactionRepository;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use App\Services\ChequeService;
 
 
@@ -32,7 +32,7 @@ class CashTransactionService
 
 
                     if (! isset($data['cheque'])) {
-                        throw ValidationException::withMessages(['payment_method' => 'Cheque details are required.']);
+                        throw BusinessValidationException::forField('payment_method', 'business.cheque_details_required');
                     }
 
                     $cheque_info = $this->chequeService->create(
@@ -71,16 +71,12 @@ class CashTransactionService
 
             if ($transaction->employee_payment_id !== null
                 || ! in_array($transaction->transaction_type, ['expense', 'revenue', 'purchase'], true)) {
-                throw ValidationException::withMessages([
-                    'transaction_type' => 'This transaction cannot be edited through this endpoint.',
-                ]);
+                throw BusinessValidationException::forField('transaction_type', 'business.transaction_cannot_be_edited');
             }
 
             if ($data['payment_method'] !== $transaction->payment_method
                 && in_array('cheques', [$data['payment_method'], $transaction->payment_method], true)) {
-                throw ValidationException::withMessages([
-                    'payment_method' => 'This endpoint cannot change a cheque payment method.',
-                ]);
+                throw BusinessValidationException::forField('payment_method', 'business.cheque_method_cannot_be_changed');
             }
 
             $this->validatePayment($data, $transaction->id);
@@ -99,9 +95,7 @@ class CashTransactionService
         $remaining = round((float) $expected - (float) $paid, 2);
 
         if ((float) $data['amount'] > $remaining) {
-            throw ValidationException::withMessages([
-                'amount' => 'Payment amount exceeds the remaining amount.',
-            ]);
+            throw BusinessValidationException::forField('amount', 'business.payment_exceeds_remaining');
         }
     }
 

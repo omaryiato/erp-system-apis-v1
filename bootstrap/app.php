@@ -1,16 +1,20 @@
 <?php
 
+use App\Helpers\ApiValidationMessages;
 use App\Helpers\ResponseHelper;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Foundation\Application;
-use Illuminate\Foundation\Configuration\Exceptions;
-use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use App\Http\Middleware\DataValidation;
 use App\Http\Middleware\UserAccessibility;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -24,77 +28,53 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request): ?string => $request->is('api/*') ? null : route('login')
         );
 
-        $middleware->api(append: [
-
-            // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
-
-            DataValidation::class,
-
-        ]);
-
-        $middleware->prependToPriorityList(
-            \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            UserAccessibility::class
-        );
-
-        $middleware->appendToPriorityList(
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            DataValidation::class
-        );
-
-        $middleware->alias([
-
-            'admin.access' => UserAccessibility::class,
-
-        ]);
-
+        $middleware->api(append: [DataValidation::class]);
+        $middleware->prependToPriorityList(SubstituteBindings::class, UserAccessibility::class);
+        $middleware->appendToPriorityList(ThrottleRequests::class, DataValidation::class);
+        $middleware->alias(['admin.access' => UserAccessibility::class]);
     })
-    ->withExceptions(function (Exceptions $exceptions) {
+    ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request, \Throwable $e): bool => $request->is('api/*') || $request->expectsJson()
+            fn (Request $request, Throwable $exception): bool => $request->is('api', 'api/*') || $request->expectsJson()
         );
 
-        $exceptions->render(function (ModelNotFoundException $e, Request $request) {
+        $exceptions->render(function (Throwable $exception, Request $request) {
+            if (! $request->is('api', 'api/*') || $exception instanceof HttpResponseException) {
+                return null;
+            }
 
-            if ($request->is('api/*')) {
+            if ($exception instanceof ValidationException) {
                 return ResponseHelper::error(
-                    null,
-                    [
-                        'en' => trans('validation.data_not_found', [], 'en'),
-                        'ar' => trans('validation.data_not_found', [], 'ar'),
-                    ],
-                    Response::HTTP_NOT_FOUND
+                    ResponseHelper::message('api.validation_failed'),
+                    (object) ApiValidationMessages::forException($exception),
+                    $exception->status,
                 );
             }
-        });
 
-        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
-            if ($request->is('api/*')) {
-                return ResponseHelper::error(
-                    null,
-                    [
-                        'en' => trans('validation.data_not_found', [], 'en'),
-                        'ar' => trans('validation.data_not_found', [], 'ar'),
-                    ],
-                    Response::HTTP_NOT_FOUND
-                );
-            }
-        });
+            $status = match (true) {
+                $exception instanceof AuthenticationException => 401,
+                $exception instanceof UniqueConstraintViolationException => 409,
+                $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
+                default => 500,
+            };
 
-        $exceptions->render(function (
-            AuthenticationException $e,
-            $request
-        ) {
-            if ($request->is('api/*')) {
-                return ResponseHelper::error(
-                    [
-                        'en' => 'Authentication required.',
-                        'ar' => 'المصادقة مطلوبة.',
-                    ],
-                    (object) ['code' => 'UNAUTHENTICATED'],
-                    Response::HTTP_UNAUTHORIZED
-                );
-            }
-        });
+            [$key, $code] = match ($status) {
+                400 => ['bad_request', 'BAD_REQUEST'],
+                401 => ['authentication_required', 'UNAUTHENTICATED'],
+                403 => ['access_denied', 'FORBIDDEN'],
+                404 => ['not_found', 'NOT_FOUND'],
+                405 => ['method_not_allowed', 'METHOD_NOT_ALLOWED'],
+                409 => ['conflict', 'CONFLICT'],
+                413 => ['payload_too_large', 'PAYLOAD_TOO_LARGE'],
+                422 => ['validation_failed', 'VALIDATION_ERROR'],
+                429 => ['too_many_requests', 'RATE_LIMIT_EXCEEDED'],
+                default => $status >= 500 ? ['server_error', 'SERVER_ERROR'] : ['http_error', 'HTTP_ERROR'],
+            };
 
+            $message = ResponseHelper::message('api.'.$key);
+            $details = $status === 404 ? (object) $message : (object) ['code' => $code];
+            $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
+
+            return ResponseHelper::error($message, $details, $status)->withHeaders($headers);
+        });
     })->create();

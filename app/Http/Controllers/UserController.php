@@ -27,12 +27,9 @@ class UserController extends Controller
     {
         $users_list = $this->userService->getUsersList();
         return ResponseHelper::success(
-                UserResource::collection($users_list),
-                [
-                    'en' => trans('validation.data_retrieved', [], 'en'),
-                    'ar' => trans('validation.data_retrieved', [], 'ar'),
-                ],
-                Response::HTTP_OK);
+            UserResource::collection($users_list),
+            ResponseHelper::message('api.user_index'),
+        Response::HTTP_OK);
     }
 
     //  Funtion to Get User Details
@@ -42,22 +39,15 @@ class UserController extends Controller
         $user_details =  $this->userService->getUserDetails($user);
 
         if (!$user_details) {
-            return ResponseHelper::error(
-                $user_details,
-                [
-                    'en' => trans('validation.data_not_found', [], 'en'),
-                    'ar' => trans('validation.data_not_found', [], 'ar'),
-                ],
-                Response::HTTP_NOT_FOUND);
+            $message = ResponseHelper::message('api.not_found');
+
+            return ResponseHelper::error($message, (object) $message, Response::HTTP_NOT_FOUND);
         }
 
         return ResponseHelper::success(
-                new UserResource($user_details),
-                [
-                    'en' => trans('validation.data_retrieved', [], 'en'),
-                    'ar' => trans('validation.data_retrieved', [], 'ar'),
-                ],
-                Response::HTTP_OK);
+            new UserResource($user_details),
+            ResponseHelper::message('api.user_show'),
+        Response::HTTP_OK);
 
     }
 
@@ -67,10 +57,7 @@ class UserController extends Controller
 
         return ResponseHelper::success(
             new UserResource($user),
-            [
-                'en' => trans('validation.data_added', [], 'en'),
-                'ar' => trans('validation.data_added', [], 'ar'),
-            ],
+            ResponseHelper::message('api.user_store'),
             Response::HTTP_CREATED
         );
     }
@@ -81,10 +68,7 @@ class UserController extends Controller
 
         return ResponseHelper::success(
             new UserResource($user),
-            [
-                'en' => trans('validation.data_updated', [], 'en'),
-                'ar' => trans('validation.data_updated', [], 'ar'),
-            ],
+            ResponseHelper::message('api.user_update'),
             Response::HTTP_CREATED
         );
     }
@@ -95,10 +79,7 @@ class UserController extends Controller
 
         return ResponseHelper::success(
             null,
-            [
-                'en' => trans('validation.data_deleted', [], 'en'),
-                'ar' => trans('validation.data_deleted', [], 'ar'),
-            ],
+            ResponseHelper::message('api.user_destroy'),
             Response::HTTP_OK
         );
     }

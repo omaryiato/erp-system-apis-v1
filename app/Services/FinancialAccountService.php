@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
+use App\Exceptions\BusinessValidationException;
 use App\Models\FinancialAccount;
 use App\Repositories\FinancialAccountRepository;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Validation\ValidationException;
 
 class FinancialAccountService
 {
@@ -44,11 +44,7 @@ class FinancialAccountService
     {
 
         if ($this->repository->hasCheques($account)) {
-            throw ValidationException::withMessages([
-                'financial_account' => [
-                    'Cannot delete a financial account that has cheques.'
-                ],
-            ]);
+            throw BusinessValidationException::forField('financial_account', 'business.account_has_cheques');
         }
 
         return $this->repository->delete($account);

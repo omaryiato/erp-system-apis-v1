@@ -9,7 +9,6 @@ use App\Http\Resources\Attendance\EmployeePaymentResource;
 use App\Models\Attendance\Employee;
 use App\Models\Attendance\EmployeePayment;
 use App\Services\Attendance\EmployeePaymentService;
-use Exception;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -22,46 +21,30 @@ class EmployeePaymentController extends Controller
     public function index()
     {
         return ResponseHelper::success(
-                EmployeePaymentResource::collection(
-                    $this->service->getAll()
-                ),
-                [
-                    'en' => trans('validation.get_employee_transaction_list', [], 'en'),
-                    'ar' => trans('validation.get_employee_transaction_list', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            EmployeePaymentResource::collection(
+                $this->service->getAll()
+            ),
+            ResponseHelper::message('api.employee_payment_index'),
+            Response::HTTP_OK
+        );
     }
 
     public function store(
         EmployeePaymentRequest $request
     ) {
 
-        try {
-            $payment = $this->service->create(
-                $request->validated()
-            );
+        $payment = $this->service->create(
+            $request->validated()
+        );
 
 
-            return ResponseHelper::success(
-                    new EmployeePaymentResource(
-                        $payment
-                    ),
-                    [
-                        'en' => trans('validation.add_new_employee', [], 'en'),
-                        'ar' => trans('validation.add_new_employee', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new EmployeePaymentResource(
+                $payment
+            ),
+            ResponseHelper::message('api.employee_payment_store'),
+            Response::HTTP_CREATED
+        );
 
     }
 
@@ -70,15 +53,12 @@ class EmployeePaymentController extends Controller
     ) {
 
         return ResponseHelper::success(
-                new EmployeePaymentResource(
-                        $payment
-                    ),
-                [
-                    'en' => trans('validation.get_employee_details', [], 'en'),
-                    'ar' => trans('validation.get_employee_details', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            new EmployeePaymentResource(
+                    $payment
+                ),
+            ResponseHelper::message('api.employee_payment_show'),
+            Response::HTTP_OK
+        );
     }
 
     public function update(
@@ -86,44 +66,28 @@ class EmployeePaymentController extends Controller
         EmployeePayment $payment
     ) {
 
-        try {
-            $payment = $this->service->update(
-                $payment,
-                $request->validated()
-            );
+        $payment = $this->service->update(
+            $payment,
+            $request->validated()
+        );
 
-            return ResponseHelper::success(
-                new EmployeePaymentResource(
-                    $payment
-                ),
-                [
-                    'en' => trans('validation.update_employee_payroll', [], 'en'),
-                    'ar' => trans('validation.update_employee_payroll', [], 'ar'),
-                ],
-                Response::HTTP_CREATED
-            );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new EmployeePaymentResource(
+                $payment
+            ),
+            ResponseHelper::message('api.employee_payment_update'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function destroy(
         EmployeePayment $payment
     ) {
         return ResponseHelper::success(
-                $this->service->delete($payment),
-                [
-                    'en' => trans('validation.delete_employee_payroll', [], 'en'),
-                    'ar' => trans('validation.delete_employee_payroll', [], 'ar'),
-                ],
-                Response::HTTP_CREATED
-            );
+            $this->service->delete($payment),
+            ResponseHelper::message('api.employee_payment_destroy'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function employeePayments(
@@ -139,14 +103,11 @@ class EmployeePaymentController extends Controller
             );
 
         return ResponseHelper::success(
-                EmployeePaymentResource::collection(
-                        $payments
-                    ),
-                [
-                    'en' => trans('validation.get_employee_attendance', [], 'en'),
-                    'ar' => trans('validation.get_employee_attendance', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            EmployeePaymentResource::collection(
+                    $payments
+                ),
+            ResponseHelper::message('api.employee_payments'),
+            Response::HTTP_OK
+        );
     }
 }

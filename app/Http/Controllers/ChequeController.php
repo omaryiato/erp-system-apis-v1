@@ -8,7 +8,6 @@ use App\Http\Requests\UpdateChequeRequest;
 use App\Http\Resources\ChequeResource;
 use App\Models\Cheque;
 use App\Services\ChequeService;
-use Exception;
 use Symfony\Component\HttpFoundation\Response;
 
 class ChequeController extends Controller
@@ -23,12 +22,9 @@ class ChequeController extends Controller
         $cheques = $this->service->getAll();
 
         return ResponseHelper::success(
-                ChequeResource::collection($cheques),
-                [
-                    'en' => trans('validation.data_retrieved', [], 'en'),
-                    'ar' => trans('validation.data_retrieved', [], 'ar'),
-                ],
-                Response::HTTP_OK);
+            ChequeResource::collection($cheques),
+            ResponseHelper::message('api.cheque_index'),
+        Response::HTTP_OK);
 
         // $cheques = $this->service->getAll(
         //     $request->only([
@@ -46,40 +42,22 @@ class ChequeController extends Controller
 
     public function store(ChequeRequest $request)
     {
-        try{
+        $cheque = $this->service->create(
+            $request->validated()
+        );
 
-            $cheque = $this->service->create(
-                $request->validated()
-            );
-
-            return ResponseHelper::success(
-                new ChequeResource($cheque),
-                [
-                    'en' => trans('validation.data_added', [], 'en'),
-                    'ar' => trans('validation.data_added', [], 'ar'),
-                ],
-                Response::HTTP_CREATED);
-
-        } catch(Exception $exception){
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new ChequeResource($cheque),
+            ResponseHelper::message('api.cheque_store'),
+        Response::HTTP_CREATED);
     }
 
     public function show(Cheque $cheque)
     {
         return ResponseHelper::success(
-                new ChequeResource($this->service->getDetails($cheque)),
-                [
-                    'en' => trans('validation.data_retrieved', [], 'en'),
-                    'ar' => trans('validation.data_retrieved', [], 'ar'),
-                ],
-                Response::HTTP_OK);
+            new ChequeResource($this->service->getDetails($cheque)),
+            ResponseHelper::message('api.cheque_show'),
+        Response::HTTP_OK);
     }
 
     public function update(
@@ -87,29 +65,15 @@ class ChequeController extends Controller
         Cheque $cheque
     ) {
 
-        try {
-
-            return ResponseHelper::success(
-                new ChequeResource(
-                    $this->service->update(
-                    $cheque,
-                    $request->validated()
-                )),
-                [
-                    'en' => trans('validation.update_project', [], 'en'),
-                    'ar' => trans('validation.update_project', [], 'ar'),
-                ],
-                Response::HTTP_CREATED
-            );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new ChequeResource(
+                $this->service->update(
+                $cheque,
+                $request->validated()
+            )),
+            ResponseHelper::message('api.cheque_update'),
+            Response::HTTP_CREATED
+        );
 
     }
 
@@ -117,12 +81,9 @@ class ChequeController extends Controller
     {
 
         return ResponseHelper::success(
-                $this->service->delete($cheque),
-                [
-                    'en' => trans('validation.delete_project', [], 'en'),
-                    'ar' => trans('validation.delete_project', [], 'ar'),
-                ],
-                Response::HTTP_CREATED
-            );
+            $this->service->delete($cheque),
+            ResponseHelper::message('api.cheque_destroy'),
+            Response::HTTP_CREATED
+        );
     }
 }

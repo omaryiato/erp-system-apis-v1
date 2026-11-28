@@ -21,7 +21,7 @@ class AuthController extends Controller
 
         if ($session === null) {
             return ResponseHelper::error(
-                ['en' => 'Invalid login credentials.', 'ar' => 'بيانات تسجيل الدخول غير صحيحة.'],
+                ResponseHelper::message('api.invalid_credentials'),
                 (object) ['code' => 'INVALID_CREDENTIALS'],
                 401
             );
@@ -32,7 +32,7 @@ class AuthController extends Controller
                 'token' => $session['token'],
                 'expires_at' => $session['expires_at'],
             ],
-            ['en' => 'Signed in successfully.', 'ar' => 'تم تسجيل الدخول بنجاح.']
+            ResponseHelper::message('api.signed_in')
         )->header('Cache-Control', 'no-store');
     }
 
@@ -40,14 +40,14 @@ class AuthController extends Controller
     {
         $this->authService->logout($request->user());
 
-        return ResponseHelper::success(null, ['en' => 'Signed out successfully.', 'ar' => 'تم تسجيل الخروج بنجاح.']);
+        return ResponseHelper::success(null, ResponseHelper::message('api.signed_out'));
     }
 
     public function refresh(Request $request): JsonResponse
     {
         return ResponseHelper::success(
             SessionResource::make($request->user()),
-            ['en' => 'The session is valid.', 'ar' => 'الجلسة صالحة.']
+            ResponseHelper::message('api.valid_session')
         )->header('Cache-Control', 'no-store');
     }
 }

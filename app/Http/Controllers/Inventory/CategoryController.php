@@ -9,7 +9,6 @@ use App\Http\Requests\Inventory\Category\UpdateCategory;
 use App\Http\Resources\Inventory\CategoryResource;
 use App\Models\Inventory\Category;
 use App\Services\Inventory\CategoryService;
-use Exception;
 use Symfony\Component\HttpFoundation\Response;
 
 class CategoryController extends Controller
@@ -21,51 +20,31 @@ class CategoryController extends Controller
     public function index()
     {
         return ResponseHelper::success(
-                    CategoryResource::collection($this->service->getAll()),
-                    [
-                        'en' => trans('validation.get_category_list', [], 'en'),
-                        'ar' => trans('validation.get_category_list', [], 'ar'),
-                    ],
-                    Response::HTTP_OK
-                );
+            CategoryResource::collection($this->service->getAll()),
+            ResponseHelper::message('api.category_index'),
+            Response::HTTP_OK
+        );
     }
 
     public function store(AddNewCategory $request)
     {
 
-        try {
-
-            return ResponseHelper::success(
-                    new CategoryResource($this->service->create(
-                                    $request->validated()
-                                )),
-                    [
-                        'en' => trans('validation.add_new_category', [], 'en'),
-                        'ar' => trans('validation.add_new_category', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new CategoryResource($this->service->create(
+                            $request->validated()
+                        )),
+            ResponseHelper::message('api.category_store'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function show(Category $category)
     {
         return ResponseHelper::success(
-                new CategoryResource($this->service->getDetails($category)),
-                [
-                    'en' => trans('validation.get_category_details', [], 'en'),
-                    'ar' => trans('validation.get_category_details', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            new CategoryResource($this->service->getDetails($category)),
+            ResponseHelper::message('api.category_show'),
+            Response::HTTP_OK
+        );
     }
 
     public function update(
@@ -73,40 +52,23 @@ class CategoryController extends Controller
         Category $category
     ) {
 
-        try {
-
-                return ResponseHelper::success(
-                    new CategoryResource(
-                        $this->service->update(
-                                $category,
-                                $request->validated()
-                            )),
-                    [
-                        'en' => trans('validation.update_category', [], 'en'),
-                        'ar' => trans('validation.update_category', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new CategoryResource(
+                $this->service->update(
+                        $category,
+                        $request->validated()
+                    )),
+            ResponseHelper::message('api.category_update'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function destroy(Category $category)
     {
         return ResponseHelper::success(
-                $this->service->delete($category),
-                [
-                    'en' => trans('validation.delete_category', [], 'en'),
-                    'ar' => trans('validation.delete_category', [], 'ar'),
-                ],
-                Response::HTTP_CREATED
-            );
+            $this->service->delete($category),
+            ResponseHelper::message('api.category_destroy'),
+            Response::HTTP_CREATED
+        );
     }
 }

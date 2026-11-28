@@ -2,13 +2,13 @@
 
 namespace App\Services\Inventory;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Exceptions\BusinessValidationException;
 use App\Models\Inventory\Purchase;
 use App\Repositories\Inventory\PurchaseRepository;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use App\Services\ChequeService;
 use App\Services\FinancialAccountService;
-use RuntimeException;
 
 
 class PurchaseService
@@ -92,10 +92,9 @@ class PurchaseService
             $allocatedQuantity;
 
         if ($requested_quantity > $remaining) {
-            throw ValidationException::withMessages([
-                'quantity' => [
-                    "The requested allocation quantity ({$requested_quantity}) exceeds the remaining quantity ({$remaining})."
-                ],
+            throw BusinessValidationException::forField('quantity', 'business.allocation_exceeds_remaining', [
+                'requested' => $requested_quantity,
+                'remaining' => $remaining,
             ]);
         }
 
@@ -108,15 +107,13 @@ class PurchaseService
         return DB::transaction(function () use ($purchase, $purchase_request) {
 
             if (!$purchase) {
-                throw new \Exception('Purchase not found.');
+                throw (new ModelNotFoundException)->setModel(Purchase::class);
             }
 
             $purchaseExists = $this->validatePurchasePayment($purchase);
 
             if ($purchaseExists) {
-                throw new RuntimeException(
-                    'This purchase already has a payment transaction.'
-                );
+                throw BusinessValidationException::forField('purchase', 'business.purchase_has_payment');
             }
 
 
@@ -224,15 +221,13 @@ class PurchaseService
         return DB::transaction(function () use ($purchase) {
 
             if (!$purchase) {
-                throw new \Exception('Purchase not found.');
+                throw (new ModelNotFoundException)->setModel(Purchase::class);
             }
 
             $purchaseExists = $this->validatePurchasePayment($purchase);
 
             if ($purchaseExists) {
-                throw new RuntimeException(
-                    'This purchase already has a payment transaction.'
-                );
+                throw BusinessValidationException::forField('purchase', 'business.purchase_has_payment');
             }
 
             /*

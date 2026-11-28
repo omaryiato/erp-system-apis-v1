@@ -2,6 +2,7 @@
 
 namespace App\Services\Asset;
 
+use App\Exceptions\BusinessValidationException;
 use App\Repositories\Asset\AssetRepository;
 use App\Models\Asset\Asset;
 use Illuminate\Database\Eloquent\Collection;
@@ -73,9 +74,7 @@ class AssetService
                 $asset->maintenances()->exists() ||
                 $asset->expenses()->exists()
             ) {
-                throw new \Exception(
-                    'Cannot delete asset because it has maintenance or expense records.'
-                );
+                throw BusinessValidationException::forField('asset', 'business.asset_has_related_records');
             }
 
             return $this->repository->delete($asset);

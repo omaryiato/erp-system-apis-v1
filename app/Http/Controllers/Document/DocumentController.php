@@ -11,7 +11,6 @@ use App\Http\Resources\Document\DocumentVersionResource;
 use App\Models\Document\Document;
 use App\Models\Document\DocumentVersion;
 use App\Services\Document\DocumentService;
-use Exception;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -25,97 +24,60 @@ class DocumentController extends Controller
     public function index()
     {
         return ResponseHelper::success(
-                    DocumentResource::collection($this->service->getAll()),
-                    [
-                        'en' => trans('validation.get_category_list', [], 'en'),
-                        'ar' => trans('validation.get_category_list', [], 'ar'),
-                    ],
-                    Response::HTTP_OK
-                );
+            DocumentResource::collection($this->service->getAll()),
+            ResponseHelper::message('api.document_index'),
+            Response::HTTP_OK
+        );
     }
 
     public function store(
         AddNewDocument $request
     ) {
 
-        try {
-
-            return ResponseHelper::success(
-                    new DocumentResource($this->service->create(
-                                    $request->validated(),
-                                    $request,
-                                    $request->user()->id
-                                )),
-                    [
-                        'en' => trans('validation.add_new_category', [], 'en'),
-                        'ar' => trans('validation.add_new_category', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new DocumentResource($this->service->create(
+                            $request->validated(),
+                            $request,
+                            $request->user()->id
+                        )),
+            ResponseHelper::message('api.document_store'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function show(Document $document)
     {
         return ResponseHelper::success(
-                new DocumentResource($this->service->getDetails($document)),
-                [
-                    'en' => trans('validation.get_category_details', [], 'en'),
-                    'ar' => trans('validation.get_category_details', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            new DocumentResource($this->service->getDetails($document)),
+            ResponseHelper::message('api.document_show'),
+            Response::HTTP_OK
+        );
     }
 
     public function update(
         UpdateDocument $request,
         Document $document
     ) {
-        try {
-
-                return ResponseHelper::success(
-                    new DocumentResource(
-                        $this->service->update(
-                                $document,
-                                $request->validated(),
-                                $request,
-                                $request->user()->id
-                            )),
-                    [
-                        'en' => trans('validation.update_category', [], 'en'),
-                        'ar' => trans('validation.update_category', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new DocumentResource(
+                $this->service->update(
+                        $document,
+                        $request->validated(),
+                        $request,
+                        $request->user()->id
+                    )),
+            ResponseHelper::message('api.document_update'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function destroy(Request $request, Document $document)
     {
         return ResponseHelper::success(
-                $this->service->delete($document, $request->user()->id),
-                [
-                    'en' => trans('validation.delete_category', [], 'en'),
-                    'ar' => trans('validation.delete_category', [], 'ar'),
-                ],
-                Response::HTTP_CREATED
-            );
+            $this->service->delete($document, $request->user()->id),
+            ResponseHelper::message('api.document_destroy'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function getDocumentVersion(

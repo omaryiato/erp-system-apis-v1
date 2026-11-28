@@ -18,10 +18,7 @@ class DataValidation
 
             if (preg_match('/<script\b[^>]*>(.*?)<\/script>|<iframe|<embed|<object/is', $value)) {
                 return ResponseHelper::error(
-                    [
-                        'en' => trans('validation.invalid_data', [], 'en'),
-                        'ar' => trans('validation.invalid_data', [], 'ar'),
-                    ],
+                    ResponseHelper::message('api.invalid_data'),
                     (object) ['field' => $key],
                     400
                 );

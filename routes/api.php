@@ -1,5 +1,6 @@
 <?php
 
+use App\Helpers\ResponseHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -462,7 +463,7 @@ Route::middleware([
 
                 return response()->json([
                     'success' => true,
-                    'message' => 'Inventory tables truncated successfully.',
+                    'message' => ResponseHelper::message('api.inventory_truncate_noop'),
                 ]);
             });
     });
@@ -517,7 +518,7 @@ Route::middleware([
 
                 return response()->json([
                     'success' => true,
-                    'message' => 'Asset tables truncated successfully.',
+                    'message' => ResponseHelper::message('api.asset_tables_cleared'),
                 ]);
             });
 

@@ -11,7 +11,6 @@ use App\Http\Resources\Inventory\PurchaseResource;
 use App\Http\Resources\Inventory\Reports\PurchaseReportResource;
 use App\Models\Inventory\Purchase;
 use App\Services\Inventory\PurchaseService;
-use Exception;
 use Symfony\Component\HttpFoundation\Response;
 
 class PurchaseController extends Controller
@@ -23,52 +22,32 @@ class PurchaseController extends Controller
     public function index()
     {
         return ResponseHelper::success(
-                    PurchaseResource::collection($this->service->getAll()),
-                    [
-                        'en' => trans('validation.get_purchase_list', [], 'en'),
-                        'ar' => trans('validation.get_purchase_list', [], 'ar'),
-                    ],
-                    Response::HTTP_OK
-                );
+            PurchaseResource::collection($this->service->getAll()),
+            ResponseHelper::message('api.purchase_index'),
+            Response::HTTP_OK
+        );
     }
 
     public function store(
         AddNewPurchase $request
     ) {
 
-        try {
-
-            return ResponseHelper::success(
-                    new PurchaseResource($this->service->create(
-                        $request->validated()
-                    )),
-                    [
-                        'en' => trans('validation.add_new_purchase', [], 'en'),
-                        'ar' => trans('validation.add_new_purchase', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new PurchaseResource($this->service->create(
+                $request->validated()
+            )),
+            ResponseHelper::message('api.purchase_store'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function show(Purchase $purchase)
     {
         return ResponseHelper::success(
-                new PurchaseResource($this->service->getDetails($purchase)),
-                [
-                    'en' => trans('validation.get_purchase_details', [], 'en'),
-                    'ar' => trans('validation.get_purchase_details', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            new PurchaseResource($this->service->getDetails($purchase)),
+            ResponseHelper::message('api.purchase_show'),
+            Response::HTTP_OK
+        );
     }
 
     public function update(
@@ -76,29 +55,15 @@ class PurchaseController extends Controller
         Purchase $purchase
     ) {
 
-        try {
-
-                return ResponseHelper::success(
-                    new PurchaseResource(
-                        $this->service->update(
-                            $purchase,
-                            $request->validated()
-                        )),
-                    [
-                        'en' => trans('validation.update_supplier', [], 'en'),
-                        'ar' => trans('validation.update_supplier', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new PurchaseResource(
+                $this->service->update(
+                    $purchase,
+                    $request->validated()
+                )),
+            ResponseHelper::message('api.purchase_update'),
+            Response::HTTP_CREATED
+        );
 
     }
 
@@ -106,13 +71,10 @@ class PurchaseController extends Controller
     {
 
         return ResponseHelper::success(
-                $this->service->delete($purchase),
-                [
-                    'en' => trans('validation.delete_supplier', [], 'en'),
-                    'ar' => trans('validation.delete_supplier', [], 'ar'),
-                ],
-                Response::HTTP_CREATED
-            );
+            $this->service->delete($purchase),
+            ResponseHelper::message('api.purchase_destroy'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function purchasesReport(
@@ -124,10 +86,7 @@ class PurchaseController extends Controller
                     $request->filters()
                 )
             ),
-            [
-                'en' => trans('validation.get_purchase_details', [], 'en'),
-                'ar' => trans('validation.get_purchase_details', [], 'ar'),
-            ],
+            ResponseHelper::message('api.purchases_report'),
             Response::HTTP_OK
         );
     }

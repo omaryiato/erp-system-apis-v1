@@ -11,7 +11,6 @@ use App\Http\Resources\Inventory\ItemSnapshotResource;
 use App\Models\Inventory\Item;
 use App\Services\Inventory\ItemService;
 use App\Services\Inventory\ItemSnapshotService;
-use Exception;
 use Symfony\Component\HttpFoundation\Response;
 
 class ItemController extends Controller
@@ -24,52 +23,32 @@ class ItemController extends Controller
     public function index()
     {
         return ResponseHelper::success(
-                    ItemResource::collection($this->service->getAll()),
-                    [
-                        'en' => trans('validation.get_item_list', [], 'en'),
-                        'ar' => trans('validation.get_item_list', [], 'ar'),
-                    ],
-                    Response::HTTP_OK
-                );
+            ItemResource::collection($this->service->getAll()),
+            ResponseHelper::message('api.item_index'),
+            Response::HTTP_OK
+        );
     }
 
     public function store(
         AddNewItem $request
     ) {
 
-        try {
-
-            return ResponseHelper::success(
-                    new ItemResource($this->service->create(
-                            $request->validated()
-                        )),
-                    [
-                        'en' => trans('validation.add_new_item', [], 'en'),
-                        'ar' => trans('validation.add_new_item', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new ItemResource($this->service->create(
+                    $request->validated()
+                )),
+            ResponseHelper::message('api.item_store'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function show(Item $item)
     {
         return ResponseHelper::success(
-                new ItemResource($this->service->getDetails($item)),
-                [
-                    'en' => trans('validation.get_item_details', [], 'en'),
-                    'ar' => trans('validation.get_item_details', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            new ItemResource($this->service->getDetails($item)),
+            ResponseHelper::message('api.item_show'),
+            Response::HTTP_OK
+        );
 
     }
 
@@ -79,41 +58,24 @@ class ItemController extends Controller
     ) {
 
 
-        try {
-
-                return ResponseHelper::success(
-                    new ItemResource(
-                        $this->service->update(
-                            $item,
-                            $request->validated()
-                        )),
-                    [
-                        'en' => trans('validation.update_item', [], 'en'),
-                        'ar' => trans('validation.update_item', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new ItemResource(
+                $this->service->update(
+                    $item,
+                    $request->validated()
+                )),
+            ResponseHelper::message('api.item_update'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function destroy(Item $item)
     {
         return ResponseHelper::success(
-                $this->service->delete($item),
-                [
-                    'en' => trans('validation.delete_item', [], 'en'),
-                    'ar' => trans('validation.delete_item', [], 'ar'),
-                ],
-                Response::HTTP_CREATED
-            );
+            $this->service->delete($item),
+            ResponseHelper::message('api.item_destroy'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function snapshots(
@@ -121,14 +83,11 @@ class ItemController extends Controller
     ) {
 
         return ResponseHelper::success(
-                ItemSnapshotResource::collection(
-                    $this->snapshotService->getSnapshots($item->id)
-                ),
-                [
-                    'en' => trans('validation.delete_item', [], 'en'),
-                    'ar' => trans('validation.delete_item', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            ItemSnapshotResource::collection(
+                $this->snapshotService->getSnapshots($item->id)
+            ),
+            ResponseHelper::message('api.snapshots'),
+            Response::HTTP_OK
+        );
     }
 }

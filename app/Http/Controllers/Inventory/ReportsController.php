@@ -34,17 +34,14 @@ class ReportsController extends Controller
         OperationReport $request
     ) {
         return ResponseHelper::success(
-                new OperationReportResource(
-                    $this->service->operationReport(
-                        $request->filters()
-                    )
-                ),
-                [
-                    'en' => trans('validation.get_revenue_details', [], 'en'),
-                    'ar' => trans('validation.get_revenue_details', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            new OperationReportResource(
+                $this->service->operationReport(
+                    $request->filters()
+                )
+            ),
+            ResponseHelper::message('api.operation_report'),
+            Response::HTTP_OK
+        );
     }
 
 
@@ -55,6 +52,12 @@ class ReportsController extends Controller
     |--------------------------------------------------------------------------
     */
 
+    public function financialSummary(ReportFilterRequest $request)
+    {
+        return FinancialSummaryResource::make(
+            $this->service->financialSummary($request->filters())
+        )->additional(['message' => ResponseHelper::message('api.financial_summary')]);
+    }
 
 
     /*
@@ -66,11 +69,11 @@ class ReportsController extends Controller
     public function cashFlow(
         ReportFilterRequest $request
     ) {
-        return new CashFlowResource(
+        return CashFlowResource::make(
             $this->service->cashFlow(
                 $request->filters()
             )
-        );
+        )->additional(['message' => ResponseHelper::message('api.cash_flow')]);
     }
 
 
@@ -92,7 +95,7 @@ class ReportsController extends Controller
             $this->service->outstandingExpenses(
                 $request->filters()
             )
-        );
+        )->additional(['message' => ResponseHelper::message('api.outstanding_expenses')]);
     }
 
     /*
@@ -108,7 +111,7 @@ class ReportsController extends Controller
             $this->service->outstandingRevenues(
                 $request->filters()
             )
-        );
+        )->additional(['message' => ResponseHelper::message('api.outstanding_revenues')]);
     }
 
     /*
@@ -125,7 +128,7 @@ class ReportsController extends Controller
                 $request->filters(),
                 $request->integer('per_page', 20)
             )
-        );
+        )->additional(['message' => ResponseHelper::message('api.cash_transactions')]);
     }
 
     /*
@@ -141,6 +144,6 @@ class ReportsController extends Controller
             $this->service->monthlyFinancial(
                 $request->filters()
             )
-        );
+        )->additional(['message' => ResponseHelper::message('api.monthly_financial')]);
     }
 }

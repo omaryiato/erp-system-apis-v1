@@ -2,6 +2,7 @@
 
 namespace App\Services\Asset;
 
+use App\Exceptions\BusinessValidationException;
 use App\Repositories\Asset\AssetCategoryRepository;
 use App\Models\Asset\AssetCategory;
 use Illuminate\Database\Eloquent\Collection;
@@ -46,9 +47,7 @@ class AssetCategoryService
          * still contains assets.
          */
         if ($assetCategory->assets()->exists()) {
-            throw new \Exception(
-                'Cannot delete category because it contains assets.'
-            );
+            throw BusinessValidationException::forField('asset_category', 'business.asset_category_has_assets');
         }
 
         return $this->repository->delete($assetCategory);

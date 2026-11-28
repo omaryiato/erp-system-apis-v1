@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $tooManyRequests = static fn (Request $request, array $headers): JsonResponse => ResponseHelper::error(
-            ['en' => 'Too many requests. Try again later.', 'ar' => 'طلبات كثيرة. حاول مرة أخرى لاحقاً.'],
+            ResponseHelper::message('api.too_many_requests'),
             (object) ['code' => 'RATE_LIMIT_EXCEEDED'],
             429
         )->withHeaders($headers);

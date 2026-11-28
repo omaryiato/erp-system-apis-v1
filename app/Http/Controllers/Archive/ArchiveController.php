@@ -22,7 +22,7 @@ class ArchiveController extends Controller
 
         return ResponseHelper::success(
             $collection->response()->getData(true),
-            ['ar' => 'تم جلب قائمة الأرشيف.', 'en' => 'Archive records retrieved.'],
+            ResponseHelper::message('api.archive_index'),
         );
     }
 
@@ -30,7 +30,7 @@ class ArchiveController extends Controller
     {
         return ResponseHelper::success(
             ArchiveResource::make($this->service->create($request->validated())),
-            ['ar' => 'تم إنشاء سجل الأرشيف.', 'en' => 'Archive record created.'],
+            ResponseHelper::message('api.archive_store'),
             201,
         );
     }
@@ -39,7 +39,7 @@ class ArchiveController extends Controller
     {
         return ResponseHelper::success(
             ArchiveResource::make($this->service->findById($archive)),
-            ['ar' => 'تم جلب سجل الأرشيف.', 'en' => 'Archive record retrieved.'],
+            ResponseHelper::message('api.archive_show'),
         );
     }
 
@@ -47,7 +47,7 @@ class ArchiveController extends Controller
     {
         return ResponseHelper::success(
             ArchiveResource::make($this->service->update($archive, $request->validated(), $request->isMethod('PUT'))),
-            ['ar' => 'تم تحديث سجل الأرشيف.', 'en' => 'Archive record updated.'],
+            ResponseHelper::message('api.archive_update'),
         );
     }
 
@@ -55,7 +55,7 @@ class ArchiveController extends Controller
     {
         return ResponseHelper::success(
             ArchiveResource::make($this->service->delete($archive)),
-            ['ar' => 'تم حذف سجل الأرشيف.', 'en' => 'Archive record deleted.'],
+            ResponseHelper::message('api.archive_destroy'),
         );
     }
 }

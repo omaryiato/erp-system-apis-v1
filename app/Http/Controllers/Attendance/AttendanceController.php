@@ -11,7 +11,6 @@ use App\Models\Attendance\Attendance;
 use App\Models\Attendance\AttendanceHistory;
 use App\Models\Attendance\Employee;
 use App\Services\Attendance\AttendanceService;
-use Exception;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -25,13 +24,10 @@ class AttendanceController extends Controller
     public function index()
     {
         return ResponseHelper::success(
-                    AttendanceResource::collection($this->service->getAll()),
-                    [
-                        'en' => trans('validation.get_attendance_list', [], 'en'),
-                        'ar' => trans('validation.get_attendance_list', [], 'ar'),
-                    ],
-                    Response::HTTP_OK
-                );
+            AttendanceResource::collection($this->service->getAll()),
+            ResponseHelper::message('api.attendance_index'),
+            Response::HTTP_OK
+        );
 
     }
 
@@ -39,27 +35,13 @@ class AttendanceController extends Controller
         AttendanceRequest $request
     ) {
 
-        try {
+        $attendances = $this->service->createMany( $request->validated()['attendances'] );
 
-            $attendances = $this->service->createMany( $request->validated()['attendances'] );
-
-            return ResponseHelper::success(
-                    AttendanceResource::collection($attendances),
-                    [
-                        'en' => trans('validation.add_new_attendacne', [], 'en'),
-                        'ar' => trans('validation.add_new_attendance', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            AttendanceResource::collection($attendances),
+            ResponseHelper::message('api.attendance_store'),
+            Response::HTTP_CREATED
+        );
 
 
     }
@@ -98,13 +80,10 @@ class AttendanceController extends Controller
     public function show(Attendance $attendance)
     {
         return ResponseHelper::success(
-                new AttendanceResource($attendance),
-                [
-                    'en' => trans('validation.get_attendance_details', [], 'en'),
-                    'ar' => trans('validation.get_attendance_details', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            new AttendanceResource($attendance),
+            ResponseHelper::message('api.attendance_show'),
+            Response::HTTP_OK
+        );
     }
 
     public function update(
@@ -112,28 +91,15 @@ class AttendanceController extends Controller
         Attendance $attendance
     ) {
 
-        try {
-            return ResponseHelper::success(
-                new AttendanceResource(
-                    $this->service->update(
-                        $attendance,
-                        $request->validated()
-                    )),
-                [
-                    'en' => trans('validation.update_attendance', [], 'en'),
-                    'ar' => trans('validation.update_attendance', [], 'ar'),
-                ],
-                Response::HTTP_CREATED
-            );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new AttendanceResource(
+                $this->service->update(
+                    $attendance,
+                    $request->validated()
+                )),
+            ResponseHelper::message('api.attendance_update'),
+            Response::HTTP_CREATED
+        );
 
     }
 
@@ -142,13 +108,10 @@ class AttendanceController extends Controller
     ) {
 
         return ResponseHelper::success(
-                $this->service->delete($attendance),
-                [
-                    'en' => trans('validation.delete_attendance', [], 'en'),
-                    'ar' => trans('validation.delete_attendance', [], 'ar'),
-                ],
-                Response::HTTP_CREATED
-            );
+            $this->service->delete($attendance),
+            ResponseHelper::message('api.attendance_destroy'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function employeeAttendance(
@@ -164,41 +127,32 @@ class AttendanceController extends Controller
             );
 
         return ResponseHelper::success(
-                AttendanceResource::collection(
-                        $attendance
-                    ),
-                [
-                    'en' => trans('validation.get_employee_attendance', [], 'en'),
-                    'ar' => trans('validation.get_employee_attendance', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            AttendanceResource::collection(
+                    $attendance
+                ),
+            ResponseHelper::message('api.employee_attendance'),
+            Response::HTTP_OK
+        );
 
     }
 
     public function attendanceHistory()
     {
         return ResponseHelper::success(
-                    AttendanceResource::collection($this->service->getAllHistory()),
-                    [
-                        'en' => trans('validation.get_attendance_history_list', [], 'en'),
-                        'ar' => trans('validation.get_attendance_history_list', [], 'ar'),
-                    ],
-                    Response::HTTP_OK
-                );
+            AttendanceResource::collection($this->service->getAllHistory()),
+            ResponseHelper::message('api.attendance_history'),
+            Response::HTTP_OK
+        );
 
     }
 
     public function attendanceHistoryDetails(AttendanceHistory $attendanceHistory)
     {
         return ResponseHelper::success(
-                new AttendanceResource($attendanceHistory),
-                [
-                    'en' => trans('validation.get_attendance_history_details', [], 'en'),
-                    'ar' => trans('validation.get_attendance_history_details', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            new AttendanceResource($attendanceHistory),
+            ResponseHelper::message('api.attendance_history_details'),
+            Response::HTTP_OK
+        );
     }
 
     public function employeeHistoryAttendance(
@@ -214,15 +168,12 @@ class AttendanceController extends Controller
             );
 
         return ResponseHelper::success(
-                AttendanceResource::collection(
-                        $attendance
-                    ),
-                [
-                    'en' => trans('validation.get_employee_attendance_history', [], 'en'),
-                    'ar' => trans('validation.get_employee_attendance_history', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            AttendanceResource::collection(
+                    $attendance
+                ),
+            ResponseHelper::message('api.employee_history_attendance'),
+            Response::HTTP_OK
+        );
 
     }
 

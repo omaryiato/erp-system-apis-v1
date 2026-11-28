@@ -2,6 +2,7 @@
 
 namespace App\Services\Document;
 
+use App\Exceptions\BusinessValidationException;
 use App\Models\Document\Document;
 use App\Models\Document\DocumentVersion;
 use App\Repositories\Document\DocumentRepository;
@@ -10,7 +11,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
 
 class DocumentService
 {
@@ -107,11 +107,7 @@ class DocumentService
         ) {
 
             if ($document->status === 'DELETED') {
-                throw ValidationException::withMessages([
-                    'document' => [
-                        'Cannot add a version to a deleted document.'
-                    ],
-                ]);
+                throw BusinessValidationException::forField('document', 'business.document_deleted');
             }
 
             $versionNumber =
@@ -228,21 +224,13 @@ class DocumentService
             ->first();
 
         if (!$version) {
-            throw ValidationException::withMessages([
-                'version' => [
-                    'Document version not found.'
-                ],
-            ]);
+            throw BusinessValidationException::forField('version', 'business.document_version_missing');
         }
 
         $disk = Storage::disk($version->storage_disk);
 
         if (!$disk->exists($version->file_path)) {
-            throw ValidationException::withMessages([
-                'file' => [
-                    'Document file not found in storage.'
-                ],
-            ]);
+            throw BusinessValidationException::forField('file', 'business.document_file_missing');
         }
 
         return [

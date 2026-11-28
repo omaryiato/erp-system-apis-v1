@@ -2,10 +2,10 @@
 
 namespace App\Services\Inventory;
 
+use App\Exceptions\BusinessValidationException;
 use App\Models\Inventory\Revenue;
 use App\Repositories\Inventory\RevenueRepository;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
 
 class RevenueService
 {
@@ -42,9 +42,7 @@ class RevenueService
             $revenueExists = $this->validateRevenuePayment($revenue);
 
             if ($revenueExists) {
-                throw new RuntimeException(
-                    'This revenue already has a payment transaction.'
-                );
+                throw BusinessValidationException::forField('revenue', 'business.revenue_has_payment');
             }
 
             return $this->repository->update(
@@ -61,9 +59,7 @@ class RevenueService
             $revenueExists = $this->validateRevenuePayment($revenue);
 
             if ($revenueExists) {
-                throw new RuntimeException(
-                    'This revenue already has a payment transaction.'
-                );
+                throw BusinessValidationException::forField('revenue', 'business.revenue_has_payment');
             }
 
             return $this->repository->delete($revenue);

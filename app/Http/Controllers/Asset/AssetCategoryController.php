@@ -9,7 +9,6 @@ use App\Http\Requests\Asset\Category\UpdateCategory;
 use App\Http\Resources\Asset\AssetCategoryResource;
 use App\Models\Asset\AssetCategory;
 use App\Services\Asset\AssetCategoryService;
-use Exception;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -27,51 +26,32 @@ class AssetCategoryController extends Controller
     {
 
         return ResponseHelper::success(
-                    AssetCategoryResource::collection($this->service->getAll()),
-                    [
-                        'en' => trans('validation.get_category_list', [], 'en'),
-                        'ar' => trans('validation.get_category_list', [], 'ar'),
-                    ],
-                    Response::HTTP_OK
-                );
+            AssetCategoryResource::collection($this->service->getAll()),
+            ResponseHelper::message('api.asset_category_index'),
+            Response::HTTP_OK
+        );
     }
 
     public function show(AssetCategory $assetCategory)
     {
         return ResponseHelper::success(
-                new AssetCategoryResource($this->service->getDetails($assetCategory)),
-                [
-                    'en' => trans('validation.get_category_details', [], 'en'),
-                    'ar' => trans('validation.get_category_details', [], 'ar'),
-                ],
-                Response::HTTP_OK
-            );
+            new AssetCategoryResource($this->service->getDetails($assetCategory)),
+            ResponseHelper::message('api.asset_category_show'),
+            Response::HTTP_OK
+        );
     }
 
     public function store(
         AddNewCategory $request
     ) {
 
-        try {
-            return ResponseHelper::success(
-                    new AssetCategoryResource( $this->service->create(
-                        $request->validated()
-                    )),
-                    [
-                        'en' => trans('validation.add_new_category', [], 'en'),
-                        'ar' => trans('validation.add_new_category', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new AssetCategoryResource( $this->service->create(
+                $request->validated()
+            )),
+            ResponseHelper::message('api.asset_category_store'),
+            Response::HTTP_CREATED
+        );
     }
 
     public function update(
@@ -79,41 +59,24 @@ class AssetCategoryController extends Controller
         AssetCategory $assetCategory
     ) {
 
-        try {
-
-                return ResponseHelper::success(
-                    new AssetCategoryResource(
-                        $this->service->update(
-                        $assetCategory,
-                        $request->validated()
-                    )),
-                    [
-                        'en' => trans('validation.update_category', [], 'en'),
-                        'ar' => trans('validation.update_category', [], 'ar'),
-                    ],
-                    Response::HTTP_CREATED
-                );
-        } catch (Exception $exception) {
-            return ResponseHelper::error(
-                [
-                    'en' => trans('validation.exception_error', [], 'en'),
-                    'ar' => trans('validation.exception_error', [], 'ar'),
-                ],
-                $exception->getMessage(),
-                500);
-        }
+        return ResponseHelper::success(
+            new AssetCategoryResource(
+                $this->service->update(
+                $assetCategory,
+                $request->validated()
+            )),
+            ResponseHelper::message('api.asset_category_update'),
+            Response::HTTP_CREATED
+        );
 
     }
 
     public function destroy(AssetCategory $assetCategory)
     {
         return ResponseHelper::success(
-                $this->service->delete($assetCategory),
-                [
-                    'en' => trans('validation.delete_category', [], 'en'),
-                    'ar' => trans('validation.delete_category', [], 'ar'),
-                ],
-                Response::HTTP_CREATED
-            );
+            $this->service->delete($assetCategory),
+            ResponseHelper::message('api.asset_category_destroy'),
+            Response::HTTP_CREATED
+        );
     }
 }

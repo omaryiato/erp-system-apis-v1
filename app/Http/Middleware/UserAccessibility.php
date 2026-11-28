@@ -15,7 +15,7 @@ class UserAccessibility
 
         if ($user === null) {
             return ResponseHelper::error(
-                ['en' => 'Authentication required.', 'ar' => 'المصادقة مطلوبة.'],
+                ResponseHelper::message('api.authentication_required'),
                 (object) ['code' => 'UNAUTHENTICATED'],
                 401
             );
@@ -23,7 +23,7 @@ class UserAccessibility
 
         if ((int) $user->status !== 1 || $user->user_type !== 'admin') {
             return ResponseHelper::error(
-                ['en' => 'Access denied.', 'ar' => 'غير مصرح بالوصول.'],
+                ResponseHelper::message('api.access_denied'),
                 (object) ['code' => 'FORBIDDEN'],
                 403
             );

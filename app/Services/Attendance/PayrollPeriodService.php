@@ -2,11 +2,11 @@
 
 namespace App\Services\Attendance;
 
+use App\Exceptions\BusinessValidationException;
 use App\Models\Attendance\Employee;
 use App\Models\Attendance\PayrollPeriod;
 use App\Repositories\Attendance\PayrollPeriodRepository;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Carbon\CarbonPeriod;
 
 class PayrollPeriodService
@@ -33,9 +33,7 @@ class PayrollPeriodService
     public function close(PayrollPeriod $period): PayrollPeriod
     {
         if ($period->status === 'closed') {
-            throw ValidationException::withMessages([
-                'status' => 'Payroll period is already closed.',
-            ]);
+            throw BusinessValidationException::forField('status', 'business.payroll_period_closed');
         }
 
         return $this->repository->update(

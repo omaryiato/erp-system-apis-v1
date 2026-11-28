@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
+use App\Exceptions\BusinessValidationException;
 use App\Models\Cheque;
 use App\Models\FinancialAccount;
 use App\Repositories\ChequeRepository;
 use App\Repositories\FinancialAccountRepository;
-use Illuminate\Validation\ValidationException;
 
 class ChequeService
 {
@@ -73,11 +73,7 @@ class ChequeService
                 // $cheque_request['financial_account_id']
             )
         ) {
-            throw ValidationException::withMessages([
-                'cheque_number' => [
-                    'Cheque number already exists for this financial account.'
-                ],
-            ]);
+            throw BusinessValidationException::forField('cheque_number', 'business.duplicate_cheque_number');
         }
 
         return $this->repository->create($this->prepareChequeInfo($cheque_request))
@@ -98,11 +94,7 @@ class ChequeService
                 ['CLEARED', 'CANCELLED']
             )
         ) {
-            throw ValidationException::withMessages([
-                'cheque' => [
-                    'A cleared or cancelled cheque cannot be edited.'
-                ],
-            ]);
+            throw BusinessValidationException::forField('cheque', 'business.cheque_cannot_be_edited');
         }
 
         // if (isset($cheque_request['financial_account_id'])) {
@@ -149,11 +141,7 @@ class ChequeService
                 $cheque->id
             )
         ) {
-            throw ValidationException::withMessages([
-                'cheque_number' => [
-                    'Cheque number already exists for this financial account.'
-                ],
-            ]);
+            throw BusinessValidationException::forField('cheque_number', 'business.duplicate_cheque_number');
         }
 
         /*
@@ -176,11 +164,7 @@ class ChequeService
                 ['CLEARED', 'DEPOSITED']
             )
         ) {
-            throw ValidationException::withMessages([
-                'cheque' => [
-                    'A deposited or cleared cheque cannot be deleted.'
-                ],
-            ]);
+            throw BusinessValidationException::forField('cheque', 'business.cheque_cannot_be_deleted');
         }
 
         return $this->repository->delete($cheque);
