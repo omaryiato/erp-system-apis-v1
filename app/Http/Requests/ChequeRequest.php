@@ -42,6 +42,18 @@ class ChequeRequest extends BaseRequest
                 'max:30',
             ],
 
+            'from_name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+            'to_name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
             'party_id' => [
                 'nullable',
                 'integer',

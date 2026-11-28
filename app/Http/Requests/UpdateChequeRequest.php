@@ -37,6 +37,18 @@ class UpdateChequeRequest extends BaseRequest
                 'exists:financial_accounts_v1,id',
             ],
 
+            'from_name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+            'to_name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
             'party_type' => [
                 'nullable',
                 'string',

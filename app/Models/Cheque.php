@@ -30,6 +30,8 @@ class Cheque extends Model
         'due_date',
         'status',
         'description',
+        'from_name',
+        'to_name',
     ];
 
     protected $casts = [

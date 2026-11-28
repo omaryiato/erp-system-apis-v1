@@ -189,6 +189,7 @@ class ChequeService
     public function prepareChequeInfo(array $cheque_request)
     {
 
+
         $cheque_data =  [
             'cheque_number' => $cheque_request['cheque_number'] ?? null,
             'cheque_type' => $cheque_request['cheque_type'] ?? null,
@@ -200,6 +201,8 @@ class ChequeService
             'status' => $cheque_request['status'] ?? 'PENDING',
             'description' => $cheque_request['description'] ?? null,
             'amount' => $cheque_request['amount'] ?? 0,
+            'from_name' => $cheque_request['from_name'] ?? null,
+            'to_name' => $cheque_request['to_name'] ?? null,
         ];
 
         return $cheque_data;
