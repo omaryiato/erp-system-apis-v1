@@ -7,6 +7,7 @@ namespace App\Services\Archive;
 use App\Models\Archive;
 use App\Repositories\Archive\ArchiveRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class ArchiveService
 {
@@ -22,9 +23,16 @@ class ArchiveService
         return $this->repository->findById($id);
     }
 
-    public function create(array $attributes): Archive
+    /** @return list<Archive> */
+    public function createMany(array $records): array
     {
-        return $this->repository->create($attributes);
+        // Nested validation can rebuild the list in a different key order.
+        ksort($records);
+
+        return DB::transaction(fn (): array => array_map(
+            $this->repository->create(...),
+            array_values($records),
+        ));
     }
 
     public function update(string $id, array $attributes, bool $replace): Archive

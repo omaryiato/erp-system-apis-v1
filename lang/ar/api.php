@@ -7,7 +7,7 @@ return [
     'archive_destroy' => 'تم حذف سجل الأرشيف.',
     'archive_index' => 'تم جلب سجلات الأرشيف.',
     'archive_show' => 'تم جلب سجل الأرشيف.',
-    'archive_store' => 'تم إنشاء سجل الأرشيف.',
+    'archive_store' => 'تم إنشاء سجلات الأرشيف.',
     'archive_update' => 'تم تحديث سجل الأرشيف.',
     'asset_category_destroy' => 'تم حذف تصنيف الأصول.',
     'asset_category_index' => 'تم جلب تصنيفات الأصول.',

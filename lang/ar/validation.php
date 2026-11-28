@@ -28,6 +28,7 @@ return [
     ],
     'in' => 'القيمة المحددة للحقل :attribute غير صالحة.',
     'integer' => 'يجب أن تكون قيمة :attribute عددًا صحيحًا.',
+    'list' => 'يجب أن يكون الحقل :attribute قائمة متسلسلة.',
     'max' => [
         'array' => 'يجب ألا يتجاوز عدد عناصر :attribute ‏:max.',
         'file' => 'يجب ألا يتجاوز حجم :attribute ‏:max كيلوبايت.',
@@ -48,6 +49,8 @@ return [
     'uploaded' => 'تعذّر رفع :attribute.',
 
     'attributes' => [
+        'archives' => 'سجلات الأرشيف',
+        'archives.*' => 'سجل الأرشيف',
         'account_number' => 'رقم الحساب',
         'account_type' => 'نوع الحساب',
         'address' => 'العنوان',

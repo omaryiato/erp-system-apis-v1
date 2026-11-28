@@ -29,7 +29,7 @@ class ArchiveController extends Controller
     public function store(StoreArchiveRequest $request): JsonResponse
     {
         return ResponseHelper::success(
-            ArchiveResource::make($this->service->create($request->validated())),
+            ArchiveResource::collection($this->service->createMany($request->validated('archives'))),
             ResponseHelper::message('api.archive_store'),
             201,
         );

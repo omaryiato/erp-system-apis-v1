@@ -7,7 +7,7 @@ return [
     'archive_destroy' => 'Archive record deleted.',
     'archive_index' => 'Archive records retrieved.',
     'archive_show' => 'Archive record retrieved.',
-    'archive_store' => 'Archive record created.',
+    'archive_store' => 'Archive records created.',
     'archive_update' => 'Archive record updated.',
     'asset_category_destroy' => 'Asset category deleted.',
     'asset_category_index' => 'Asset categories retrieved.',
