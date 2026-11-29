@@ -24,7 +24,7 @@ class UpdateAsset extends BaseRequest
                 Rule::unique(
                     'assets_v1',
                     'asset_code'
-                )->ignore($id),
+                )->ignore($this->route('asset')),
             ],
 
             'asset_name' => [
