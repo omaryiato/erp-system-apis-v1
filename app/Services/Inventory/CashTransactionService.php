@@ -7,6 +7,7 @@ use App\Models\Inventory\CashTransaction;
 use App\Repositories\Inventory\CashTransactionRepository;
 use Illuminate\Support\Facades\DB;
 use App\Services\ChequeService;
+use App\Services\PartyService;
 
 
 class CashTransactionService
@@ -14,6 +15,7 @@ class CashTransactionService
     public function __construct(
         private CashTransactionRepository $repository,
         protected ChequeService $chequeService,
+        private PartyService $partyService,
     ) {}
 
     public function getAll()
@@ -25,6 +27,14 @@ class CashTransactionService
     public function create(array $data, int $actorId): CashTransaction
     {
         return DB::transaction(function () use ($data, $actorId) {
+            if (in_array($data['transaction_type'], CashTransaction::PARTY_TYPES, true)) {
+                $this->partyService->ensureActiveForTransaction((int) $data['reference_id']);
+                $data['created_by'] = $actorId;
+                unset($data['updated_by']);
+
+                return $this->repository->create($data);
+            }
+
             if (isset($data['payment_method']) &&
                 $data['payment_method'] == 'cheques') {
 
@@ -70,7 +80,8 @@ class CashTransactionService
             $transaction = $this->repository->lockById($transaction->id);
 
             if ($transaction->employee_payment_id !== null
-                || ! in_array($transaction->transaction_type, ['expense', 'revenue', 'purchase'], true)) {
+                || ! in_array($transaction->transaction_type, ['expense', 'revenue', 'purchase'], true)
+                || in_array($data['transaction_type'], CashTransaction::PARTY_TYPES, true)) {
                 throw BusinessValidationException::forField('transaction_type', 'business.transaction_cannot_be_edited');
             }
 

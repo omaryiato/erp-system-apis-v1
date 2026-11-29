@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Inventory\CashTransaction;
 
 use App\Http\Requests\Base\BaseRequest;
+use App\Models\Inventory\CashTransaction;
 use Illuminate\Validation\Rule;
 
 class AddCashTransaction extends BaseRequest
@@ -14,6 +15,7 @@ class AddCashTransaction extends BaseRequest
 
     public function rules(): array
     {
+        $isPartyMovement = in_array($this->input('transaction_type'), CashTransaction::PARTY_TYPES, true);
         $referenceTable = match ($this->input('transaction_type')) {
             'expense' => 'expenses_v1',
             'revenue' => 'revenues_v1',
@@ -34,6 +36,7 @@ class AddCashTransaction extends BaseRequest
                     // 'other_income',
                     // 'other_expense',
                     'purchase',
+                    ...CashTransaction::PARTY_TYPES,
                 ]),
             ],
 
@@ -49,14 +52,16 @@ class AddCashTransaction extends BaseRequest
                 'bail',
                 'required',
                 'string',
-                'in:cash,cheques,debts,bank_transfer',
+                $isPartyMovement ? 'in:cash,bank_transfer' : 'in:cash,cheques,debts,bank_transfer',
             ],
 
             'financial_account_id' => [
                 'bail',
                 'required',
                 'integer',
-                'exists:financial_accounts_v1,id',
+                $isPartyMovement
+                    ? Rule::exists('financial_accounts_v1', 'id')->where('is_active', true)
+                    : 'exists:financial_accounts_v1,id',
             ],
 
             'amount' => [
@@ -65,6 +70,7 @@ class AddCashTransaction extends BaseRequest
                 'numeric',
                 'decimal:0,2',
                 'gt:0',
+                ...($isPartyMovement ? ['max:999999999999.99'] : []),
             ],
 
             'transaction_date' => [
@@ -88,6 +94,7 @@ class AddCashTransaction extends BaseRequest
                 'bail',
                 'required',
                 'string',
+                ...($isPartyMovement ? ['max:50'] : []),
             ],
         ];
     }

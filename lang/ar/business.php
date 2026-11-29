@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'party_must_be_active' => 'يجب اختيار طرف موجود وفعّال.',
     'account_has_cheques' => 'لا يمكن حذف حساب مالي مرتبط بشيكات.',
     'allocation_exceeds_remaining' => 'كمية التخصيص المطلوبة (:requested) تتجاوز الكمية المتبقية (:remaining).',
     'asset_category_has_assets' => 'لا يمكن حذف التصنيف لوجود أصول مرتبطة به.',

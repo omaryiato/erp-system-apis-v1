@@ -10,6 +10,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CashTransaction extends Model
 {
+    public const PARTY_CREDIT = 'credit';
+
+    public const PARTY_DEBIT = 'debit';
+
+    public const PARTY_TYPES = [self::PARTY_CREDIT, self::PARTY_DEBIT];
+
     protected $table = 'cash_transactions_v1';
 
     protected $fillable = [

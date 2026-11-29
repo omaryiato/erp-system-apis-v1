@@ -157,6 +157,7 @@ class ReportRepository
                 'employee',
                 'employee_payment',
                 'other_expense',
+                CashTransaction::PARTY_DEBIT,
             ])
             ->sum('amount');
 
@@ -165,6 +166,7 @@ class ReportRepository
                 'revenue',
                 'income',
                 'other_income',
+                CashTransaction::PARTY_CREDIT,
             ])
             ->sum('amount');
 
@@ -202,6 +204,7 @@ class ReportRepository
                 'revenue',
                 'income',
                 'other_income',
+                CashTransaction::PARTY_CREDIT,
             ])
             ->sum('amount');
 
@@ -214,6 +217,7 @@ class ReportRepository
                 'employee',
                 'employee_payment',
                 'other_expense',
+                CashTransaction::PARTY_DEBIT,
             ])
             ->sum('amount');
 

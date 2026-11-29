@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Inventory\CashTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -66,7 +67,9 @@ class FinancialAccountResource extends JsonResource
         $currentBalance =
             $this->opening_balance
             + $revenues
-            - $totalExpenses;
+            - $totalExpenses
+            + $this->cashTransactions->where('transaction_type', CashTransaction::PARTY_CREDIT)->sum('amount')
+            - $this->cashTransactions->where('transaction_type', CashTransaction::PARTY_DEBIT)->sum('amount');
 
 
         return [

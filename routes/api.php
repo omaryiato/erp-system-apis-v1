@@ -39,6 +39,7 @@ use App\Http\Controllers\Asset\AssetExpenseController;
 
 use App\Http\Controllers\ChequeController;
 use App\Http\Controllers\FinancialAccountController;
+use App\Http\Controllers\PartyController;
 
 use App\Http\Controllers\Document\DocumentCategoryController;
 use App\Http\Controllers\Document\DocumentController;
@@ -55,6 +56,9 @@ Route::middleware([
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::prefix('v1')->group(function () {
+        Route::apiResource('parties', PartyController::class)->except('destroy')
+            ->where(['party' => '[1-9][0-9]{0,18}']);
+
         Route::apiResource('archives', ArchiveController::class)
             ->where(['archive' => '[1-9][0-9]{0,18}']);
     });
