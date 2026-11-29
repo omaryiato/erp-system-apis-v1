@@ -45,6 +45,7 @@ test('party cash movements keep a running balance independently of other referen
     $partyId = $this->postJson('/api/v1/parties', ['name' => 'Partner'])
         ->assertCreated()
         ->assertJsonPath('data.balance', '0.00')
+        ->assertJsonPath('data.cash_transactions', [])
         ->json('data.id');
 
     $movement = [
@@ -59,7 +60,9 @@ test('party cash movements keep a running balance independently of other referen
             'transaction_number' => 'PARTY-'.($index + 1),
             'transaction_type' => $type,
             'amount' => $amount,
-        ])->assertCreated();
+        ])->assertCreated()
+            ->assertJsonPath('data.party.id', $partyId)
+            ->assertJsonMissingPath('data.party.cash_transactions');
     }
 
     expect(app(ReportRepository::class)->cashFlow([]))->toMatchArray([
@@ -76,11 +79,19 @@ test('party cash movements keep a running balance independently of other referen
         'amount' => 250,
     ]);
 
-    $this->getJson("/api/v1/parties/{$partyId}")->assertOk()->assertJsonPath('data.balance', '1300.00');
+    $this->getJson("/api/v1/parties/{$partyId}")
+        ->assertOk()
+        ->assertJsonPath('data.balance', '1300.00')
+        ->assertJsonCount(4, 'data.cash_transactions')
+        ->assertJsonPath('data.cash_transactions.0.transaction_type', 'debit')
+        ->assertJsonPath('data.cash_transactions.1.transaction_type', 'credit')
+        ->assertJsonPath('data.cash_transactions.0.party.id', $partyId);
     $this->patchJson("/api/v1/parties/{$partyId}", ['is_active' => false])
         ->assertOk()
         ->assertJsonPath('data.balance', '1300.00');
-    $this->getJson('/api/v1/parties')->assertOk()->assertJsonPath('data.0.is_active', false);
+    $this->getJson('/api/v1/parties')->assertOk()
+        ->assertJsonPath('data.0.is_active', false)
+        ->assertJsonCount(4, 'data.0.cash_transactions');
 
     $this->postJson('/api/inventory/cash-transactions', $movement + [
         'transaction_number' => 'INACTIVE',
@@ -88,4 +99,26 @@ test('party cash movements keep a running balance independently of other referen
         'amount' => 100,
     ])->assertUnprocessable();
     $this->assertDatabaseCount('cash_transactions_v1', 5);
+
+    DB::table('cash_transactions_v1')->insert($movement + [
+        'transaction_number' => 'FINAL-DEBIT',
+        'transaction_type' => 'debit',
+        'amount' => 1300,
+    ]);
+    $this->getJson("/api/v1/parties/{$partyId}")->assertJsonPath('data.balance', '0.00');
+    $this->deleteJson("/api/v1/parties/{$partyId}")->assertConflict()
+        ->assertJsonPath('errors.code', 'PARTY_HAS_CASH_TRANSACTIONS')
+        ->assertJsonStructure(['message' => ['ar', 'en']]);
+    $this->assertDatabaseHas('parties_v1', ['id' => $partyId]);
+
+    $unusedId = $this->postJson('/api/v1/parties', ['name' => 'Unused'])->assertCreated()->json('data.id');
+    DB::table('cash_transactions_v1')->insert(array_replace($movement, [
+        'reference_id' => $unusedId,
+        'transaction_number' => 'OTHER-REFERENCE',
+        'transaction_type' => 'expense',
+        'amount' => 100,
+    ]));
+    $this->deleteJson("/api/v1/parties/{$unusedId}")->assertOk();
+    $this->getJson("/api/v1/parties/{$unusedId}")->assertNotFound();
+    $this->assertDatabaseHas('cash_transactions_v1', ['transaction_number' => 'OTHER-REFERENCE']);
 });

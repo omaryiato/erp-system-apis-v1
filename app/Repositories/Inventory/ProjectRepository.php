@@ -14,7 +14,8 @@ class ProjectRepository
         return Project::with([
             'revenues',
             'cashTransactions.financialAccount',
-            'cashTransactions.cheque'
+            'cashTransactions.cheque',
+            'cashTransactions.revenue.project',
             ])->get();
     }
 
@@ -23,7 +24,8 @@ class ProjectRepository
         return $project->load([
             'revenues',
             'cashTransactions.financialAccount',
-            'cashTransactions.cheque'
+            'cashTransactions.cheque',
+            'cashTransactions.revenue.project',
             ]);
     }
 

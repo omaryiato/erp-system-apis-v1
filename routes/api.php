@@ -56,7 +56,7 @@ Route::middleware([
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::prefix('v1')->group(function () {
-        Route::apiResource('parties', PartyController::class)->except('destroy')
+        Route::apiResource('parties', PartyController::class)
             ->where(['party' => '[1-9][0-9]{0,18}']);
 
         Route::apiResource('archives', ArchiveController::class)

@@ -5,6 +5,7 @@ namespace App\Models\Inventory;
 use App\Models\Attendance\EmployeePayment;
 use App\Models\Cheque;
 use App\Models\FinancialAccount;
+use App\Models\Party;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -41,21 +42,25 @@ class CashTransaction extends Model
         'amount' => 'decimal:2',
     ];
 
-    // public function project(): BelongsTo
-    // {
-    //     return $this->belongsTo(
-    //         Project::class,
-    //         'project_id'
-    //     );
-    // }
+    public function party(): BelongsTo
+    {
+        return $this->belongsTo(Party::class, 'reference_id');
+    }
 
-    // public function supplier(): BelongsTo
-    // {
-    //     return $this->belongsTo(
-    //         Supplier::class,
-    //         'supplier_id'
-    //     );
-    // }
+    public function revenue(): BelongsTo
+    {
+        return $this->belongsTo(Revenue::class, 'reference_id');
+    }
+
+    public function expense(): BelongsTo
+    {
+        return $this->belongsTo(Expense::class, 'reference_id');
+    }
+
+    public function purchase(): BelongsTo
+    {
+        return $this->belongsTo(Purchase::class, 'reference_id');
+    }
 
     public function employeePayment(): BelongsTo
     {

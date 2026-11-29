@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'party_has_cash_transactions' => 'This party cannot be deleted because it has cash transactions.',
     'party_must_be_active' => 'Select an existing active party.',
     'account_has_cheques' => 'Cannot delete a financial account that has cheques.',
     'allocation_exceeds_remaining' => 'The requested allocation quantity (:requested) exceeds the remaining quantity (:remaining).',

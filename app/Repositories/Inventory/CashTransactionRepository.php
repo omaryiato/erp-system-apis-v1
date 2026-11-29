@@ -12,17 +12,12 @@ class CashTransactionRepository
 {
     public function create(array $data): CashTransaction
     {
-        return CashTransaction::create($data)->load(['financialAccount', 'cheque']);
+        return $this->loadDetails(CashTransaction::create($data));
     }
 
     public function findById(int $id): CashTransaction
     {
-        return CashTransaction::query()
-            ->with([
-                'financialAccount',
-                'cheque',
-            ])
-            ->findOrFail($id);
+        return $this->loadDetails(CashTransaction::query()->findOrFail($id));
     }
 
     public function lockById(int $id): CashTransaction
@@ -34,7 +29,7 @@ class CashTransactionRepository
     {
         $transaction->update($data);
 
-        return $transaction->load(['financialAccount', 'cheque']);
+        return $this->loadDetails($transaction);
     }
 
     public function lockReferenceAmount(string $type, int $referenceId): string
@@ -59,7 +54,7 @@ class CashTransactionRepository
 
     public function getAll(): Collection
     {
-        return CashTransaction::query()
+        $transactions = CashTransaction::query()
             ->with([
                 'financialAccount',
                 'cheque',
@@ -67,5 +62,27 @@ class CashTransactionRepository
             ->latest('transaction_date')
             ->latest('id')
             ->get();
+
+        self::loadReferences($transactions);
+
+        return $transactions;
+    }
+
+    public static function loadReferences(Collection $transactions): void
+    {
+        // Reference IDs can overlap across tables, so load each relation only for its transaction type.
+        $transactions->whereIn('transaction_type', CashTransaction::PARTY_TYPES)->load('party');
+        $transactions->where('transaction_type', 'revenue')->load('revenue.project');
+        $transactions->where('transaction_type', 'purchase')->load('purchase.supplier');
+        $transactions->where('transaction_type', 'expense')->load('expense');
+        $transactions->whereNotNull('employee_payment_id')->load('employeePayment.employee');
+    }
+
+    private function loadDetails(CashTransaction $transaction): CashTransaction
+    {
+        $transaction->load(['financialAccount', 'cheque']);
+        self::loadReferences(new Collection([$transaction]));
+
+        return $transaction;
     }
 }

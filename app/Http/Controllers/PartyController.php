@@ -39,4 +39,11 @@ class PartyController extends Controller
 
         return ResponseHelper::success(new PartyResource($party));
     }
+
+    public function destroy(Party $party): JsonResponse
+    {
+        $this->service->delete($party->id);
+
+        return ResponseHelper::success();
+    }
 }

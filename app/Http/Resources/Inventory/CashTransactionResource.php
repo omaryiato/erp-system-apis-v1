@@ -37,6 +37,40 @@ class CashTransactionResource extends JsonResource
 
             'reference_id' => $this->reference_id,
             'employee_payment_id' => $this->employee_payment_id,
+            'party' => $this->whenLoaded('party', fn ($party) => [
+                'id' => $party->id,
+                'name' => $party->name,
+                'is_active' => $party->is_active,
+            ]),
+            'revenue' => $this->whenLoaded('revenue', fn ($revenue) => [
+                'id' => $revenue->id,
+                'revenue_number' => $revenue->revenue_number,
+                'project' => $revenue->relationLoaded('project') && $revenue->project ? [
+                    'id' => $revenue->project->id,
+                    'project_name' => $revenue->project->project_name,
+                ] : null,
+            ]),
+            'purchase' => $this->whenLoaded('purchase', fn ($purchase) => [
+                'id' => $purchase->id,
+                'reference_number' => $purchase->reference_number,
+                'supplier' => $purchase->relationLoaded('supplier') && $purchase->supplier ? [
+                    'id' => $purchase->supplier->id,
+                    'name' => $purchase->supplier->name,
+                ] : null,
+            ]),
+            'expense' => $this->whenLoaded('expense', fn ($expense) => [
+                'id' => $expense->id,
+                'expense_number' => $expense->expense_number,
+                'description' => $expense->description,
+            ]),
+            'employee_payment' => $this->whenLoaded('employeePayment', fn ($payment) => [
+                'id' => $payment->id,
+                'payment_type' => $payment->payment_type,
+                'employee' => $payment->relationLoaded('employee') && $payment->employee ? [
+                    'id' => $payment->employee->id,
+                    'full_name' => $payment->employee->full_name,
+                ] : null,
+            ]),
 
             'description' =>
                 $this->description,

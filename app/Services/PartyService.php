@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Exceptions\BusinessValidationException;
+use App\Exceptions\PartyHasCashTransactionsException;
 use App\Models\Party;
 use App\Repositories\PartyRepository;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 
 class PartyService
 {
@@ -38,5 +41,20 @@ class PartyService
         if (! $this->repository->lockById($id)?->is_active) {
             throw BusinessValidationException::forField('reference_id', 'business.party_must_be_active');
         }
+    }
+
+    public function delete(int $id): void
+    {
+        DB::transaction(function () use ($id): void {
+            // Cash transaction creation takes the same lock before inserting a party movement.
+            $party = $this->repository->lockById($id)
+                ?? throw (new ModelNotFoundException)->setModel(Party::class, [$id]);
+
+            if ($this->repository->hasCashTransactions($party)) {
+                throw new PartyHasCashTransactionsException;
+            }
+
+            $this->repository->delete($party);
+        });
     }
 }

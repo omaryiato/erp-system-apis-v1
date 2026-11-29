@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\PartyHasCashTransactionsException;
 use App\Helpers\ApiValidationMessages;
 use App\Helpers\ResponseHelper;
 use App\Http\Middleware\DataValidation;
@@ -48,6 +49,14 @@ return Application::configure(basePath: dirname(__DIR__))
                     ResponseHelper::message('api.validation_failed'),
                     (object) ApiValidationMessages::forException($exception),
                     $exception->status,
+                );
+            }
+
+            if ($exception instanceof PartyHasCashTransactionsException) {
+                return ResponseHelper::error(
+                    ResponseHelper::message('business.party_has_cash_transactions'),
+                    (object) ['code' => 'PARTY_HAS_CASH_TRANSACTIONS'],
+                    409,
                 );
             }
 

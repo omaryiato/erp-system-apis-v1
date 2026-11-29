@@ -25,6 +25,7 @@ class PartyRepository
     {
         $party = Party::create($data);
         $party->balance = '0.00';
+        $party->setRelation('cashTransactions', new Collection);
 
         return $party;
     }
@@ -41,9 +42,24 @@ class PartyRepository
         return Party::query()->lockForUpdate()->find($id);
     }
 
+    public function hasCashTransactions(Party $party): bool
+    {
+        return $party->cashTransactions()->exists();
+    }
+
+    public function delete(Party $party): void
+    {
+        $party->delete();
+    }
+
     private function withBalance(): Builder
     {
-        return Party::query()->addSelect([
+        return Party::query()->with([
+            'cashTransactions' => fn ($query) => $query
+                ->with(['financialAccount', 'cheque'])
+                ->latest('transaction_date')
+                ->latest('id'),
+        ])->addSelect([
             'balance' => CashTransaction::query()
                 ->selectRaw('COALESCE(SUM(CASE WHEN transaction_type = ? THEN amount ELSE -amount END), 0)', [CashTransaction::PARTY_CREDIT])
                 ->whereColumn('reference_id', 'parties_v1.id')

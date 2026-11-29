@@ -15,6 +15,7 @@ class SupplierRepository
         return Supplier::with([
             'cashTransactions.financialAccount',
             'cashTransactions.cheque',
+            'cashTransactions.purchase.supplier',
             'purchases.supplier',
             'purchases.items',
         ])->get();
@@ -25,6 +26,7 @@ class SupplierRepository
         return $supplier->load([
             'cashTransactions.financialAccount',
             'cashTransactions.cheque',
+            'cashTransactions.purchase.supplier',
             'purchases.supplier',
             'purchases.items',
         ]);

@@ -380,10 +380,14 @@ class ReportRepository
             );
         }
 
-        return $query
+        $transactions = $query
             ->latest('transaction_date')
             ->latest('id')
             ->paginate($perPage);
+
+        CashTransactionRepository::loadReferences($transactions->getCollection());
+
+        return $transactions;
     }
 
     /*
