@@ -38,7 +38,7 @@ class UpdateDocumentCategory extends BaseRequest
                 Rule::unique(
                     'document_categories_v1',
                     'code'
-                )->ignore($id),
+                )->ignore($this->route('document_category')),
             ],
 
             'description' => [

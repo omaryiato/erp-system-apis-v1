@@ -4,6 +4,8 @@ namespace App\Http\Requests\Inventory\Revenue;
 
 use App\Http\Requests\Base\BaseRequest;
 
+use Illuminate\Validation\Rule;
+
 
 class UpdateRevenue extends BaseRequest
 {
@@ -20,7 +22,10 @@ class UpdateRevenue extends BaseRequest
                 'required',
                 'string',
                 'max:50',
-                'unique:revenues_v1,revenue_number',
+                Rule::unique(
+                    'revenues_v1',
+                    'revenue_number'
+                )->ignore($this->route('revenue')),
             ],
 
             'project_id' => [

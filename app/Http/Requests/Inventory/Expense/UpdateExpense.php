@@ -4,6 +4,9 @@ namespace App\Http\Requests\Inventory\Expense;
 
 use App\Http\Requests\Base\BaseRequest;
 
+
+use Illuminate\Validation\Rule;
+
 class UpdateExpense extends BaseRequest
 {
     public function authorize(): bool
@@ -19,7 +22,10 @@ class UpdateExpense extends BaseRequest
                 'required',
                 'string',
                 'max:50',
-                'unique:expenses_v1,expense_number',
+                Rule::unique(
+                    'expenses_v1',
+                    'expense_number'
+                )->ignore($this->route('expense')),
             ],
 
             'expense_date' => [

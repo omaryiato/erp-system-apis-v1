@@ -24,7 +24,7 @@ class UpdateCategory extends BaseRequest
                 Rule::unique(
                     'asset_categories_v1',
                     'category_code'
-                )->ignore($id),
+                )->ignore($this->route('category')),
             ],
 
             'category_name' => [
