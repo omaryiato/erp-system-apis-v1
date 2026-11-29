@@ -12,7 +12,7 @@ class StoreArchiveRequest extends BaseRequest
     public function rules(): array
     {
         $rules = [
-            'archives' => ['bail', 'required', 'array', 'list', 'max:100'],
+            'archives' => ['bail', 'required', 'array', 'list'],
             'archives.*' => ['bail', 'array:'.implode(',', Archive::ARCHIVE_ATTRIBUTES)],
         ];
 

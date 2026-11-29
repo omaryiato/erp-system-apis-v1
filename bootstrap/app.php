@@ -67,6 +67,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 default => 500,
             };
 
+            if ($status >= 500) {
+                return null;
+            }
+
             [$key, $code] = match ($status) {
                 400 => ['bad_request', 'BAD_REQUEST'],
                 401 => ['authentication_required', 'UNAUTHENTICATED'],
@@ -77,7 +81,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 413 => ['payload_too_large', 'PAYLOAD_TOO_LARGE'],
                 422 => ['validation_failed', 'VALIDATION_ERROR'],
                 429 => ['too_many_requests', 'RATE_LIMIT_EXCEEDED'],
-                default => $status >= 500 ? ['server_error', 'SERVER_ERROR'] : ['http_error', 'HTTP_ERROR'],
+                default => ['http_error', 'HTTP_ERROR'],
             };
 
             $message = ResponseHelper::message('api.'.$key);

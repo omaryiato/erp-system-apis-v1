@@ -86,7 +86,7 @@ test('report responses retain their data and add a bilingual message', function 
         ->assertJsonPath('message.en', 'Financial summary retrieved.');
 });
 
-test('API reports business errors safely and hides unexpected exception details', function () {
+test('API preserves business errors and delegates unexpected errors to Laravel debug rendering', function () {
     config(['app.debug' => true]);
     Sanctum::actingAs(new User(['user_type' => 'admin', 'status' => 1]));
 
@@ -96,7 +96,7 @@ test('API reports business errors safely and hides unexpected exception details'
             'requested' => 12,
             'remaining' => 8,
         ]));
-    $service->shouldReceive('cashFlow')->once()->andThrow(new RuntimeException('Sensitive internal detail'));
+    $service->shouldReceive('cashFlow')->twice()->andThrow(new RuntimeException('Sensitive internal detail'));
 
     $this->getJson('/api/inventory/reports/cash-flow')
         ->assertUnprocessable()
@@ -105,8 +105,14 @@ test('API reports business errors safely and hides unexpected exception details'
 
     $this->getJson('/api/inventory/reports/cash-flow')
         ->assertInternalServerError()
-        ->assertJsonPath('errors.code', 'SERVER_ERROR')
-        ->assertJsonStructure(['message' => ['ar', 'en']])
+        ->assertJsonPath('exception', RuntimeException::class)
+        ->assertJsonPath('message', 'Sensitive internal detail');
+
+    config(['app.debug' => false]);
+    $this->getJson('/api/inventory/reports/cash-flow')
+        ->assertInternalServerError()
+        ->assertJsonPath('message', 'Server Error')
+        ->assertJsonMissingPath('exception')
         ->assertDontSee('Sensitive internal detail');
 
     $this->getJson('/api/unknown-path')
