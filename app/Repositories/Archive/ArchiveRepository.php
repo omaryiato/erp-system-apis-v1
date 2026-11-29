@@ -10,9 +10,9 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class ArchiveRepository
 {
-    public function getAll(): LengthAwarePaginator
+    public function getAll()
     {
-        return Archive::query()->orderByDesc('id')->paginate(25);
+        return Archive::query()->orderByDesc('id')->get();
     }
 
     public function findById(string $id): Archive

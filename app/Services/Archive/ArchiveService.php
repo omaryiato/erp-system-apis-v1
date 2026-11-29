@@ -13,7 +13,7 @@ class ArchiveService
 {
     public function __construct(private readonly ArchiveRepository $repository) {}
 
-    public function getAll(): LengthAwarePaginator
+    public function getAll()
     {
         return $this->repository->getAll();
     }
