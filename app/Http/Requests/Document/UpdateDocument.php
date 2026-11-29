@@ -38,10 +38,8 @@ class UpdateDocument extends BaseRequest
                 'nullable',
                 'string',
                 'max:100',
-                Rule::unique(
-                    'documents_v1',
-                    'document_code'
-                )->ignore($id),
+                Rule::unique('documents_v1', 'document_code')
+                            ->ignore($this->route('document')),
             ],
 
             'status' => [
