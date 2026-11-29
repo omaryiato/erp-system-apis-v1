@@ -14,7 +14,7 @@ class UpdateDocument extends BaseRequest
 
     public function rules(): array
     {
-        $id = $this->route('id');
+        $id = $this->route('documents');
 
         return [
             'category_id' => [
