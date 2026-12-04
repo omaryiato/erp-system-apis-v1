@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return [
+    'invoice_template_inactive' => 'اختر قالب فاتورة موجودًا ونشطًا.',
+    'invoice_config_object' => 'يجب أن يحتوي هذا الحقل على كائن بخصائص مسماة.',
+    'invoice_discount_exceeds_line' => 'لا يمكن أن يتجاوز الخصم إجمالي البند قبل الضريبة.',
+    'invoice_total_overflow' => 'تتجاوز مبالغ الفاتورة الحد المسموح به.',
+    'invoice_bill_to_required' => 'أدخل اسم الطرف المفوتر قبل إصدار الفاتورة.',
+    'invoice_items_required' => 'أضف بندًا واحدًا على الأقل قبل إصدار الفاتورة.',
+    'invoice_due_before_issue' => 'يجب أن يكون تاريخ الاستحقاق في تاريخ الإصدار أو بعده.',
     'party_has_cash_transactions' => 'لا يمكن حذف الطرف لوجود حركات نقدية مرتبطة به.',
     'party_must_be_active' => 'يجب اختيار طرف موجود وفعّال.',
     'account_has_cheques' => 'لا يمكن حذف حساب مالي مرتبط بشيكات.',

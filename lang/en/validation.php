@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'invoice_json_config' => 'The :attribute field must contain valid invoice configuration.',
     'attributes' => [
         'attendances.*.check_in' => 'check-in time',
         'attendances.*.check_out' => 'check-out time',

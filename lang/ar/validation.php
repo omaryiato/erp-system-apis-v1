@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'invoice_json_config' => 'يجب أن يحتوي حقل :attribute على إعدادات صالحة للفاتورة.',
     'after' => 'يجب أن يكون :attribute تاريخًا بعد :date.',
     'after_or_equal' => 'يجب أن يكون :attribute تاريخًا في :date أو بعده.',
     'array' => 'يجب أن يكون الحقل :attribute مصفوفة.',

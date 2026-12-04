@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return [
+    'invoice_template_inactive' => 'Select an existing active invoice template.',
+    'invoice_config_object' => 'This field must contain an object with named properties.',
+    'invoice_discount_exceeds_line' => 'The discount cannot exceed the line subtotal.',
+    'invoice_total_overflow' => 'The invoice amounts exceed the supported limit.',
+    'invoice_bill_to_required' => 'Enter the billing name before issuing the invoice.',
+    'invoice_items_required' => 'Add at least one item before issuing the invoice.',
+    'invoice_due_before_issue' => 'The due date must be on or after the issue date.',
     'party_has_cash_transactions' => 'This party cannot be deleted because it has cash transactions.',
     'party_must_be_active' => 'Select an existing active party.',
     'account_has_cheques' => 'Cannot delete a financial account that has cheques.',
