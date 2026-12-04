@@ -571,7 +571,7 @@ Route::middleware([
 
     Route::prefix('documents')->group(function () {
 
-        Route::prefix('invoice-templates')->name('invoice-templates.')->group(function () {
+        Route::prefix('/invoice-templates')->name('invoice-templates.')->group(function () {
             Route::get('/', [InvoiceTemplateController::class, 'index'])->name('index');
             Route::post('/', [InvoiceTemplateController::class, 'store'])->name('store');
 
@@ -582,7 +582,7 @@ Route::middleware([
             });
         });
 
-        Route::prefix('invoices')->name('invoices.')->group(function () {
+        Route::prefix('/invoices')->name('invoices.')->group(function () {
             Route::get('/', [InvoiceController::class, 'index'])->name('index');
             Route::post('/', [InvoiceController::class, 'store'])->name('store');
 
