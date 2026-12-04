@@ -64,28 +64,9 @@ Route::middleware([
         Route::apiResource('archives', ArchiveController::class)
             ->where(['archive' => '[1-9][0-9]{0,18}']);
 
-        Route::prefix('invoice-templates')->name('invoice-templates.')->group(function () {
-            Route::get('/', [InvoiceTemplateController::class, 'index'])->name('index');
-            Route::post('/', [InvoiceTemplateController::class, 'store'])->name('store');
 
-            Route::prefix('{invoiceTemplate}')->where(['invoiceTemplate' => '[1-9][0-9]{0,18}'])->group(function () {
-                Route::get('/', [InvoiceTemplateController::class, 'show'])->name('show');
-                Route::patch('/', [InvoiceTemplateController::class, 'update'])->name('update');
-                Route::delete('/', [InvoiceTemplateController::class, 'destroy'])->name('destroy');
-            });
-        });
 
-        Route::prefix('invoices')->name('invoices.')->group(function () {
-            Route::get('/', [InvoiceController::class, 'index'])->name('index');
-            Route::post('/', [InvoiceController::class, 'store'])->name('store');
 
-            Route::prefix('{invoice}')->where(['invoice' => '[1-9][0-9]{0,18}'])->group(function () {
-                Route::get('/', [InvoiceController::class, 'show'])->name('show');
-                Route::patch('/', [InvoiceController::class, 'update'])->name('update');
-                Route::delete('/', [InvoiceController::class, 'destroy'])->name('destroy');
-                Route::post('issue', [InvoiceController::class, 'issue'])->name('issue');
-            });
-        });
     });
 
     Route::get('/refresh', [AuthController::class, 'refresh']);
@@ -589,6 +570,29 @@ Route::middleware([
 
 
     Route::prefix('documents')->group(function () {
+
+        Route::prefix('invoice-templates')->name('invoice-templates.')->group(function () {
+            Route::get('/', [InvoiceTemplateController::class, 'index'])->name('index');
+            Route::post('/', [InvoiceTemplateController::class, 'store'])->name('store');
+
+            Route::prefix('{invoiceTemplate}')->where(['invoiceTemplate' => '[1-9][0-9]{0,18}'])->group(function () {
+                Route::get('/', [InvoiceTemplateController::class, 'show'])->name('show');
+                Route::patch('/', [InvoiceTemplateController::class, 'update'])->name('update');
+                Route::delete('/', [InvoiceTemplateController::class, 'destroy'])->name('destroy');
+            });
+        });
+
+        Route::prefix('invoices')->name('invoices.')->group(function () {
+            Route::get('/', [InvoiceController::class, 'index'])->name('index');
+            Route::post('/', [InvoiceController::class, 'store'])->name('store');
+
+            Route::prefix('{invoice}')->where(['invoice' => '[1-9][0-9]{0,18}'])->group(function () {
+                Route::get('/', [InvoiceController::class, 'show'])->name('show');
+                Route::patch('/', [InvoiceController::class, 'update'])->name('update');
+                Route::delete('/', [InvoiceController::class, 'destroy'])->name('destroy');
+                Route::post('issue', [InvoiceController::class, 'issue'])->name('issue');
+            });
+        });
 
         /*
         |--------------------------------------------------------------------------
