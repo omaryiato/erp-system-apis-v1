@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class InvoiceRepository
 {
-    public function getAll(int $perPage): LengthAwarePaginator
+    public function getAll()
     {
         return Invoice::query()
             ->select([
@@ -19,8 +19,7 @@ class InvoiceRepository
                 'due_date', 'issued_at', 'currency_code', 'subtotal', 'discount_total',
                 'tax_total', 'grand_total', 'created_at', 'updated_at',
             ])
-            ->latest('id')
-            ->paginate($perPage);
+            ->latest('id';
     }
 
     public function findById(int|string $id): Invoice

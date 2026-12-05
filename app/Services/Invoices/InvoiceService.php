@@ -20,9 +20,9 @@ class InvoiceService
         private InvoiceTemplateService $templates,
     ) {}
 
-    public function getAll(int $perPage): LengthAwarePaginator
+    public function getAll()
     {
-        return $this->repository->getAll($perPage);
+        return $this->repository->getAll();
     }
 
     public function findById(string $id): Invoice

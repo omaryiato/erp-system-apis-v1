@@ -17,19 +17,12 @@ class InvoiceController extends Controller
 {
     public function __construct(private InvoiceService $service) {}
 
-    public function index(ListInvoicesRequest $request): JsonResponse
+    public function index(): JsonResponse
     {
-        $invoices = $this->service->getAll((int) $request->validated('per_page', 25));
+        $invoices = $this->service->getAll();
 
-        return ResponseHelper::success([
-            'items' => InvoiceResource::collection($invoices->getCollection()),
-            'pagination' => [
-                'current_page' => $invoices->currentPage(),
-                'last_page' => $invoices->lastPage(),
-                'per_page' => $invoices->perPage(),
-                'total' => $invoices->total(),
-            ],
-        ]);
+        return ResponseHelper::success(
+            InvoiceResource::collection($invoices->getCollection()));
     }
 
     public function show(string $invoice): JsonResponse
