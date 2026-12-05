@@ -8,7 +8,6 @@ use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Invoices\InvoiceRequest;
 use App\Http\Requests\Invoices\IssueInvoiceRequest;
-use App\Http\Requests\Invoices\ListInvoicesRequest;
 use App\Http\Resources\Invoices\InvoiceResource;
 use App\Services\Invoices\InvoiceService;
 use Illuminate\Http\JsonResponse;
@@ -21,8 +20,7 @@ class InvoiceController extends Controller
     {
         $invoices = $this->service->getAll();
 
-        return ResponseHelper::success(
-            InvoiceResource::collection($invoices->getCollection()));
+        return ResponseHelper::success(InvoiceResource::collection($invoices));
     }
 
     public function show(string $invoice): JsonResponse

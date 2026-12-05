@@ -7,7 +7,7 @@ namespace App\Services\Invoices;
 use App\Exceptions\BusinessValidationException;
 use App\Models\Invoice;
 use App\Repositories\Invoices\InvoiceRepository;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -20,7 +20,8 @@ class InvoiceService
         private InvoiceTemplateService $templates,
     ) {}
 
-    public function getAll()
+    /** @return Collection<int, Invoice> */
+    public function getAll(): Collection
     {
         return $this->repository->getAll();
     }

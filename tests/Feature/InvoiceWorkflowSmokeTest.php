@@ -31,8 +31,8 @@ beforeEach(function () {
 });
 
 test('invoice and template lifecycle through the protected HTTP routes', function () {
-    $invoices = '/api/v1/invoices';
-    $templates = '/api/v1/invoice-templates';
+    $invoices = route('invoices.index', absolute: false);
+    $templates = route('invoice-templates.index', absolute: false);
     $this->getJson($invoices)->assertUnauthorized();
     Sanctum::actingAs((new User)->forceFill(['id' => 7, 'user_type' => 'employee', 'status' => 1]));
     $this->getJson($invoices)->assertForbidden();
@@ -66,8 +66,11 @@ test('invoice and template lifecycle through the protected HTTP routes', functio
         ->json('data.id');
 
     $this->assertDatabaseHas('invoices_v1', ['id' => $id, 'created_by' => 7]);
-    $this->getJson("$invoices?per_page=1")->assertOk()
-        ->assertJsonPath('data.pagination.total', 1)->assertJsonMissingPath('data.items.0.items');
+    $this->getJson($invoices)->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $id)
+        ->assertJsonMissingPath('data.0.items')
+        ->assertJsonMissingPath('data.pagination');
     $this->patchJson("$invoices/$id", ['title' => 'Draft'])->assertOk()->assertJsonCount(2, 'data.items');
     $this->patchJson("$invoices/$id", ['due_date' => '2026-12-03'])
         ->assertUnprocessable()->assertJsonStructure(['errors' => ['due_date' => ['ar', 'en']]]);

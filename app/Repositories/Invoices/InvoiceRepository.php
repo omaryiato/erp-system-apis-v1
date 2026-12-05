@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Repositories\Invoices;
 
 use App\Models\Invoice;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class InvoiceRepository
 {
-    public function getAll()
+    /** @return Collection<int, Invoice> */
+    public function getAll(): Collection
     {
         return Invoice::query()
             ->select([
@@ -19,7 +20,8 @@ class InvoiceRepository
                 'due_date', 'issued_at', 'currency_code', 'subtotal', 'discount_total',
                 'tax_total', 'grand_total', 'created_at', 'updated_at',
             ])
-            ->latest('id');
+            ->latest('id')
+            ->get();
     }
 
     public function findById(int|string $id): Invoice
